@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#1e40af"/>
+  <!-- 竖版洗水唛白色标签轮廓 -->
+  <rect x="148" y="68" width="216" height="376" rx="18" fill="#ffffff"/>
+  <!-- 顶部缝纫孔 -->
+  <rect x="218" y="96" width="76" height="10" rx="5" fill="#cbd5e1"/>
+  <!-- 品牌大字条 -->
+  <rect x="184" y="132" width="144" height="30" rx="6" fill="#0f172a"/>
+  <!-- 货号与成分条 -->
+  <rect x="202" y="180" width="108" height="12" rx="4" fill="#475569"/>
+  <rect x="186" y="210" width="140" height="12" rx="4" fill="#1e293b"/>
+  <rect x="196" y="232" width="120" height="10" rx="4" fill="#64748b"/>
+  <!-- 分隔线 -->
+  <rect x="174" y="264" width="164" height="6" rx="3" fill="#0f172a"/>
+  <!-- 3 个 ISO 3758 简约符号 -->
+  <path d="M180 296 L188 328 L220 328 L228 296" fill="none" stroke="#1e40af" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="256,294 280,330 232,330" fill="none" stroke="#1e40af" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="308" cy="312" r="18" fill="none" stroke="#1e40af" stroke-width="8"/>
+  <!-- 洗护文字条 -->
+  <rect x="192" y="356" width="128" height="10" rx="4" fill="#334155"/>
+  <rect x="204" y="378" width="104" height="10" rx="4" fill="#64748b"/>
+  <rect x="216" y="404" width="80" height="12" rx="4" fill="#0f172a"/>
+</svg>

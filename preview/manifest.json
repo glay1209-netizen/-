@@ -1,0 +1,20 @@
+{
+  "name": "服装洗水唛打印",
+  "short_name": "洗水唛打印",
+  "description": "服装竖版洗水标签编辑、ISO 3758洗护图标预览、驱动管理与番茄打印高清图导出工具（离线可用）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f8",
+  "theme_color": "#1e40af",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

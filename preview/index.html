@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="洗水唛打印" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>服装洗水唛打印</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --primary: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fca5a5;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #6ee7b7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: #e2e7ef;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .phone-frame {
+      width: 412px;
+      max-width: 100%;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 8px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    /* AppBar */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .app-title { font-size: 17.5px; font-weight: 800; color: var(--text); letter-spacing: 0.2px; }
+    .phase-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #047857;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-radius: 5px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .driver-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .driver-card.active {
+      background: #f8faff;
+      border: 1.5px solid #2563eb;
+    }
+    .driver-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .driver-name { flex: 1; font-size: 14px; font-weight: 800; color: var(--text); }
+    .drv-badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; }
+    .drv-badge.active { background: #ecfdf5; color: #059669; }
+    .drv-badge.installed { background: #eff6ff; color: #1d4ed8; }
+    .drv-badge.off { background: #f1f5f9; color: #64748b; }
+    .driver-meta { font-size: 11.5px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .driver-desc { font-size: 12px; color: #334155; line-height: 1.4; margin-bottom: 4px; }
+    .driver-compat { font-size: 11px; color: #64748b; margin-bottom: 9px; }
+    .driver-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .mini-primary {
+      border: none; background: var(--primary); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 7px; cursor: pointer;
+    }
+    .mini-tonal {
+      border: none; background: #dbeafe; color: #1e40af;
+      font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 7px; cursor: pointer;
+    }
+    .mini-outline {
+      border: 1px solid var(--border-strong); background: #fff; color: #334155;
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    }
+    .mini-ghost {
+      border: none; background: transparent; color: #64748b;
+      font-size: 12px; font-weight: 600; padding: 6px 8px; cursor: pointer;
+    }
+    .cmd-box {
+      background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+      line-height: 1.45; white-space: pre-wrap; margin-top: 8px;
+    }
+    .banner-blue {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+      border-radius: 10px; padding: 10px 11px; font-size: 12px; line-height: 1.4;
+      margin-bottom: 10px;
+    }
+    .app-bar-spacer { flex: 1; }
+    .bar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    .bar-btn:hover { background: var(--primary-soft); }
+
+    /* Content */
+    .content {
+      flex: 1;
+      padding: 12px 12px 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    /* Preview Panel */
+    .preview-panel { padding: 12px 12px 14px; }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .panel-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .spacer { flex: 1; }
+
+    .width-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .width-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .width-btn.active { background: var(--primary); color: #fff; }
+
+    .preview-stage {
+      background: #eff2f6;
+      border-radius: 12px;
+      padding: 16px 10px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .ruler {
+      display: flex;
+      align-items: center;
+      margin-bottom: 6px;
+      transition: width 200ms ease;
+    }
+    .ruler-tick { width: 1px; height: 8px; background: #64748b; }
+    .ruler-line { flex: 1; height: 1px; background: #94a3b8; }
+    .ruler-text {
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    /* Physical Care Label Strip */
+    .care-label {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: width 200ms ease, padding 200ms ease;
+      --s: 1;
+      width: calc(var(--mm, 40) * 4.8px);
+      padding: calc(14px * var(--s)) calc(10px * var(--s)) calc(16px * var(--s));
+    }
+    .stitch-mark {
+      width: 42%;
+      height: 1.5px;
+      background: #e5e7eb;
+      border-radius: 1px;
+      margin-bottom: calc(10px * var(--s));
+    }
+    .lbl-brand {
+      font-size: calc(22px * var(--s));
+      font-weight: 800;
+      color: #000;
+      letter-spacing: calc(0.4px * var(--s));
+      line-height: 1.12;
+      margin-bottom: calc(5px * var(--s));
+      word-break: break-word;
+    }
+    .lbl-style {
+      font-size: calc(10.5px * var(--s));
+      font-weight: 600;
+      color: #111827;
+      letter-spacing: calc(0.35px * var(--s));
+      line-height: 1.25;
+      margin-bottom: calc(10px * var(--s));
+    }
+    .lbl-fabric-box {
+      width: 100%;
+      margin-bottom: calc(8px * var(--s));
+    }
+    .lbl-fabric-box.invalid {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      border-radius: 3px;
+      padding: calc(3px * var(--s)) calc(4px * var(--s));
+    }
+    .lbl-fabric-box.invalid .lbl-fabric-zh,
+    .lbl-fabric-box.invalid .lbl-fabric-en {
+      color: #b91c1c;
+    }
+    .lbl-fabric-zh {
+      font-size: calc(10.2px * var(--s));
+      font-weight: 600;
+      color: #000;
+      line-height: 1.32;
+    }
+    .lbl-fabric-en {
+      font-size: calc(8.6px * var(--s));
+      font-weight: 500;
+      color: #1f2937;
+      line-height: 1.28;
+      margin-top: calc(1.5px * var(--s));
+    }
+    .lbl-origin {
+      font-size: calc(9px * var(--s));
+      font-weight: 500;
+      color: #111827;
+      line-height: 1.3;
+      margin-bottom: calc(9px * var(--s));
+    }
+    .lbl-divider {
+      width: 100%;
+      height: 1px;
+      background: #000;
+      margin-bottom: calc(9px * var(--s));
+    }
+    .lbl-icons {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: calc(9px * var(--s));
+    }
+    .lbl-icons svg {
+      width: calc(25px * var(--s));
+      height: calc(25px * var(--s));
+      display: block;
+    }
+    .lbl-care-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: calc(5.5px * var(--s));
+      margin-bottom: calc(9px * var(--s));
+    }
+    .lbl-care-zh {
+      font-size: calc(8.8px * var(--s));
+      font-weight: 600;
+      color: #000;
+      line-height: 1.25;
+    }
+    .lbl-care-en {
+      font-size: calc(6.9px * var(--s));
+      font-weight: 400;
+      color: #1f2937;
+      line-height: 1.24;
+    }
+    .lbl-qc {
+      font-size: calc(9.2px * var(--s));
+      font-weight: 700;
+      color: #000;
+      letter-spacing: calc(0.25px * var(--s));
+      line-height: 1.25;
+    }
+    .preview-error-pill {
+      margin-top: 8px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Segmented Tabs */
+    .tabs-wrap { padding: 10px; border-bottom: 1px solid var(--border); }
+    .tabs {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 4px;
+      display: flex;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .dot-alert {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: inline-block;
+    }
+
+    .editor-body { padding: 14px; }
+    .field-group { margin-bottom: 13px; }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    .input, .select {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(30,64,175,0.12);
+    }
+    .info-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    /* Fabric Selector */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .status-bar.ok {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: #047857;
+    }
+    .status-bar.err {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      border: 1.2px solid var(--border-strong);
+      background: #fff;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .fabric-row {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .fabric-row-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fabric-name { font-size: 14px; font-weight: 700; color: var(--text); }
+    .fabric-en { font-size: 12px; color: #64748b; }
+    .step-btn {
+      width: 32px;
+      height: 34px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .pct-input {
+      width: 58px;
+      height: 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      text-align: center;
+      font-size: 14.5px;
+      font-weight: 700;
+      background: #fff;
+    }
+    .pct-unit { font-size: 13px; font-weight: 700; color: var(--text-sub); }
+    .remove-btn {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 17px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .fill-link {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      float: right;
+    }
+    .clearfix::after { content: ""; display: table; clear: both; }
+
+    /* Care Picker */
+    .care-group {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 11px;
+    }
+    .care-group-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .cat-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .cat-current {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .care-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .care-opt {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .care-opt.selected {
+      background: var(--primary-soft);
+      border: 1.8px solid var(--primary);
+    }
+    .care-opt svg { width: 27px; height: 27px; }
+    .care-opt span {
+      font-size: 11px;
+      font-weight: 600;
+      color: #334155;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .care-opt.selected span { color: #1e3a8a; font-weight: 700; }
+
+    /* Bottom bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 412px;
+      max-width: 100%;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 25;
+    }
+    .copies-label { font-size: 13px; font-weight: 700; color: #334155; }
+    .copies-val {
+      width: 42px;
+      border: none;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text);
+    }
+    .print-btn {
+      flex: 1;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Template Modal Sheet */
+    .sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 40;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 412px;
+      max-width: 100%;
+      max-height: 82vh;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 12px 16px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--border-strong);
+      border-radius: 2px;
+      margin: 0 auto 12px;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .sheet-title { font-size: 16.5px; font-weight: 800; }
+    .save-curr-btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .tpl-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .tpl-item {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tpl-info { flex: 1; min-width: 0; }
+    .tpl-name-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .tpl-name { font-size: 14.5px; font-weight: 700; }
+    .tpl-width {
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .tpl-meta { font-size: 12px; color: var(--text-sub); }
+    .tpl-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .load-btn {
+      border: none;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    /* Comparison Gallery Mode (used via ?view=widths) */
+    .widths-gallery {
+      padding: 20px;
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--bg);
+      min-height: 100vh;
+    }
+    .gallery-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .gallery-sub { font-size: 13px; color: var(--text-sub); margin-bottom: 18px; }
+    .gallery-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-around;
+      gap: 20px;
+      background: #eff2f6;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 16px;
+      flex-wrap: wrap;
+    }
+    .gallery-col { display: flex; flex-direction: column; align-items: center; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const ORIGINS = [
+      { id: 'cn', zh: '中国制造', en: 'Made in China' },
+      { id: 'vn', zh: '越南制造', en: 'Made in Vietnam' },
+      { id: 'bd', zh: '孟加拉制造', en: 'Made in Bangladesh' },
+      { id: 'kh', zh: '柬埔寨制造', en: 'Made in Cambodia' },
+      { id: 'in', zh: '印度制造', en: 'Made in India' },
+      { id: 'tr', zh: '土耳其制造', en: 'Made in Turkey' },
+      { id: 'id', zh: '印度尼西亚制造', en: 'Made in Indonesia' },
+      { id: 'pk', zh: '巴基斯坦制造', en: 'Made in Pakistan' },
+    ];
+
+    const MATERIALS = [
+      { id: 'cotton', display: '棉', zh: '棉', en: 'cotton' },
+      { id: 'polyester', display: '涤纶', zh: '涤纶', en: 'polyester' },
+      { id: 'nylon', display: '锦纶（尼龙）', zh: '锦纶', en: 'nylon' },
+      { id: 'elastane', display: '氨纶', zh: '氨纶', en: 'elastane' },
+      { id: 'wool', display: '羊毛', zh: '羊毛', en: 'wool' },
+      { id: 'silk', display: '真丝', zh: '真丝', en: 'silk' },
+      { id: 'linen', display: '亚麻', zh: '亚麻', en: 'linen' },
+      { id: 'viscose', display: '粘纤', zh: '粘纤', en: 'viscose' },
+      { id: 'acrylic', display: '腈纶', zh: '腈纶', en: 'acrylic' },
+      { id: 'modal', display: '莫代尔', zh: '莫代尔', en: 'modal' },
+      { id: 'tencel', display: '天丝', zh: '天丝', en: 'tencel' },
+      { id: 'leather', display: '皮革', zh: '皮革', en: 'leather' },
+      { id: 'other', display: '其他', zh: '其他', en: 'other' },
+    ];
+
+    const CARE_CATEGORIES = [
+      { id: 'washing', title: '洗涤', options: [
+        { id: 'wash_30', short: '最高30℃', zh: '最高洗涤温度30℃', en: 'maximum washing temperature 30°C' },
+        { id: 'wash_40', short: '最高40℃', zh: '最高洗涤温度40℃', en: 'maximum washing temperature 40°C' },
+        { id: 'wash_50', short: '最高50℃', zh: '最高洗涤温度50℃', en: 'maximum washing temperature 50°C' },
+        { id: 'wash_60', short: '最高60℃', zh: '最高洗涤温度60℃', en: 'maximum washing temperature 60°C' },
+        { id: 'wash_hand', short: '手洗', zh: '手洗', en: 'hand wash' },
+        { id: 'wash_no', short: '不可水洗', zh: '不可水洗', en: 'do not wash' },
+      ]},
+      { id: 'bleaching', title: '漂白', options: [
+        { id: 'bleach_no', short: '不可漂白', zh: '不可漂白', en: 'do not bleach' },
+        { id: 'bleach_oxygen', short: '可用氧漂', zh: '可用氧漂', en: 'only oxygen bleach allowed' },
+        { id: 'bleach_chlorine', short: '可用氯漂', zh: '可用氯漂', en: 'any bleach allowed' },
+      ]},
+      { id: 'drying', title: '干燥', options: [
+        { id: 'dry_line', short: '悬挂晾干', zh: '悬挂晾干', en: 'line drying' },
+        { id: 'dry_flat', short: '平摊晾干', zh: '平摊晾干', en: 'flat drying' },
+        { id: 'dry_shade', short: '阴干', zh: '阴干', en: 'dry in the shade' },
+        { id: 'dry_no_wring', short: '不可拧干', zh: '不可拧干', en: 'do not wring' },
+        { id: 'dry_tumble_low', short: '滚筒低热', zh: '滚筒烘干低热', en: 'tumble drying low temperature' },
+        { id: 'dry_no_tumble', short: '不可滚筒烘干', zh: '不可滚筒烘干', en: 'do not tumble dry' },
+      ]},
+      { id: 'ironing', title: '熨烫', options: [
+        { id: 'iron_110', short: '最高110℃', zh: '熨斗底板最高温度110℃', en: 'iron at maximum sole plate temperature of 110°C' },
+        { id: 'iron_150', short: '最高150℃', zh: '熨斗底板最高温度150℃', en: 'iron at maximum sole plate temperature of 150°C' },
+        { id: 'iron_200', short: '最高200℃', zh: '熨斗底板最高温度200℃', en: 'iron at maximum sole plate temperature of 200°C' },
+        { id: 'iron_no', short: '不可熨烫', zh: '不可熨烫', en: 'do not iron' },
+        { id: 'iron_no_steam', short: '不可蒸汽熨烫', zh: '不可蒸汽熨烫', en: 'do not steam iron' },
+      ]},
+      { id: 'dryCleaning', title: '干洗', options: [
+        { id: 'dryclean_no', short: '不可干洗', zh: '不可干洗', en: 'do not dry-clean' },
+        { id: 'dryclean_normal', short: '常规干洗', zh: '常规干洗', en: 'professional dry-cleaning' },
+        { id: 'dryclean_mild', short: '温和干洗', zh: '温和干洗', en: 'mild professional dry-cleaning' },
+      ]},
+    ];
+
+    function careSvg(id, color = '#000') {
+      const sw = 5.4, tsw = 4.4;
+      const tub = `<path d="M10 26 L22 78 L78 78 L90 26" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+                   <path d="M15 34 Q24 28 32 34 T50 34 T68 34 T85 34" fill="none" stroke="${color}" stroke-width="${tsw}" stroke-linecap="round"/>`;
+      const tri = `<polygon points="50,17 86,83 14,83" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+      const sq = `<rect x="18" y="20" width="64" height="64" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+      const iron = (dy=0) => `<path d="M31 ${30+dy} L66 ${30+dy} Q75 ${30+dy} 79 ${44+dy} L86 ${72+dy} L15 ${72+dy} Q15 ${48+dy} 44 ${48+dy} L80 ${48+dy}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const x = (x1,y1,x2,y2,w=sw) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/><line x1="${x2}" y1="${y1}" x2="${x1}" y2="${y2}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+      let inner = '';
+      switch (id) {
+        case 'wash_30': case 'wash_40': case 'wash_50': case 'wash_60':
+          inner = tub + `<text x="50" y="65" text-anchor="middle" font-size="27" font-weight="800" fill="${color}" font-family="Arial,sans-serif">${id.split('_')[1]}</text>`; break;
+        case 'wash_hand':
+          inner = tub + `<path d="M34 48 L34 24 L44 16 L49 20 L43 30 L62 16 L66 20 L50 34 L69 23 L72 28 L54 40 L68 36 L69 41 L50 52 Q40 58 34 48" fill="none" stroke="${color}" stroke-width="${tsw}" stroke-linecap="round" stroke-linejoin="round"/>`; break;
+        case 'wash_no': inner = tub + x(15,22,85,86); break;
+        case 'bleach_no': inner = tri + x(14,24,86,86); break;
+        case 'bleach_oxygen': inner = tri + `<line x1="43" y1="83" x2="63" y2="45" stroke="${color}" stroke-width="${tsw}" stroke-linecap="round"/><line x1="58" y1="83" x2="72" y2="57" stroke="${color}" stroke-width="${tsw}" stroke-linecap="round"/>`; break;
+        case 'bleach_chlorine': inner = tri; break;
+        case 'dry_line': inner = sq + `<path d="M18 22 Q50 48 82 22" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>`; break;
+        case 'dry_flat': inner = sq + `<line x1="26" y1="52" x2="74" y2="52" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>`; break;
+        case 'dry_shade': inner = sq + `<line x1="18" y1="46" x2="48" y2="18" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>`; break;
+        case 'dry_no_wring': inner = `<path d="M18 35 Q30 28 50 50 Q70 72 82 65 L82 35 Q70 28 50 50 Q30 72 18 65 Z" fill="none" stroke="${color}" stroke-width="${tsw}" stroke-linejoin="round"/>` + x(18,24,82,80); break;
+        case 'dry_tumble_low': inner = sq + `<circle cx="50" cy="52" r="26" fill="none" stroke="${color}" stroke-width="${tsw}"/><circle cx="50" cy="52" r="6.2" fill="${color}"/>`; break;
+        case 'dry_no_tumble': inner = sq + `<circle cx="50" cy="52" r="26" fill="none" stroke="${color}" stroke-width="${tsw}"/>` + x(12,16,88,88); break;
+        case 'iron_110': inner = iron() + `<circle cx="54" cy="62" r="5.2" fill="${color}"/>`; break;
+        case 'iron_150': inner = iron() + `<circle cx="46" cy="62" r="4.8" fill="${color}"/><circle cx="62" cy="62" r="4.8" fill="${color}"/>`; break;
+        case 'iron_200': inner = iron() + `<circle cx="39" cy="62" r="4.6" fill="${color}"/><circle cx="54" cy="62" r="4.6" fill="${color}"/><circle cx="69" cy="62" r="4.6" fill="${color}"/>`; break;
+        case 'iron_no': inner = iron() + x(16,22,84,86); break;
+        case 'iron_no_steam': inner = iron(-8) + `<line x1="38" y1="70" x2="34" y2="84" stroke="${color}" stroke-width="${tsw}" stroke-linecap="round"/><line x1="54" y1="70" x2="54" y2="85" stroke="${color}" stroke-width="${tsw}" stroke-linecap="round"/><line x1="70" y1="70" x2="74" y2="84" stroke="${color}" stroke-width="${tsw}" stroke-linecap="round"/>` + x(28,69,80,88,tsw); break;
+        case 'dryclean_no': inner = `<circle cx="50" cy="52" r="34" fill="none" stroke="${color}" stroke-width="${sw}"/>` + x(14,16,86,88); break;
+        case 'dryclean_normal': inner = `<circle cx="50" cy="52" r="34" fill="none" stroke="${color}" stroke-width="${sw}"/><text x="50" y="66" text-anchor="middle" font-size="42" font-weight="800" fill="${color}" font-family="Arial,sans-serif">P</text>`; break;
+        case 'dryclean_mild': inner = `<circle cx="50" cy="44" r="31" fill="none" stroke="${color}" stroke-width="${sw}"/><text x="50" y="57" text-anchor="middle" font-size="38" font-weight="800" fill="${color}" font-family="Arial,sans-serif">P</text><line x1="18" y1="86" x2="82" y2="86" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>`; break;
+      }
+      return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const defaultState = {
+      brand: 'Hansey',
+      styleCode: 'HS-W26C466AE',
+      originId: 'cn',
+      customOriginZh: '',
+      customOriginEn: '',
+      qcCode: '01',
+      labelWidth: 40,
+      printCopies: 1,
+      fabrics: [{ id: 'cotton', pct: 100, customZh: '', customEn: '' }],
+      care: {
+        washing: 'wash_40',
+        bleaching: 'bleach_no',
+        drying: 'dry_line',
+        ironing: 'iron_150',
+        dryCleaning: 'dryclean_no',
+      },
+    };
+
+    const DEMO_TEMPLATES = [
+      {
+        id: 't1', name: 'HS-W26C466AE', updatedAt: '2026-12-28 18:40',
+        data: JSON.parse(JSON.stringify(defaultState)),
+      },
+      {
+        id: 't2', name: 'HS-S26T108BK（弹力棉）', updatedAt: '2026-12-28 17:15',
+        data: { ...JSON.parse(JSON.stringify(defaultState)), styleCode: 'HS-S26T108BK', labelWidth: 30, fabrics: [{ id: 'cotton', pct: 95, customZh: '', customEn: '' }, { id: 'elastane', pct: 5, customZh: '', customEn: '' }] },
+      },
+      {
+        id: 't3', name: 'HS-W26K902GY（羊毛衫）', updatedAt: '2026-12-27 14:22',
+        data: { ...JSON.parse(JSON.stringify(defaultState)), styleCode: 'HS-W26K902GY', originId: 'vn', labelWidth: 50, fabrics: [{ id: 'wool', pct: 70, customZh: '', customEn: '' }, { id: 'nylon', pct: 30, customZh: '', customEn: '' }], care: { washing: 'wash_hand', bleaching: 'bleach_no', drying: 'dry_flat', ironing: 'iron_110', dryCleaning: 'dryclean_mild' } },
+      },
+    ];
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+    let activeTab = 0;
+    let sheetOpen = false;
+    let driverSheetOpen = false;
+    let printModalOpen = false;
+    let importModalOpen = false;
+    let templates = JSON.parse(JSON.stringify(DEMO_TEMPLATES));
+    let drivers = [
+      {
+        id: 'fanqie_default', name: '番茄打印驱动', version: '1.1.0', vendor: '番茄标签 / 快麦生态',
+        conn: '调用番茄打印App', protocol: 'fanqie_share', dpi: 203, gapMm: 2, density: 10, host: '', port: 9100,
+        installed: true,
+        desc: '当前默认主用。生成高清黑白标签图并直接分享调用「番茄打印」App，零乱码；同时预留开放平台 AppKey / 设备SN。',
+        compat: '兼容番茄打印已适配的快麦、汉印、佳博、芯烨、得力、启锐等',
+      },
+      {
+        id: 'tspl_wifi_generic', name: '通用 TSPL 标签机驱动', version: '1.0.0', vendor: '通用热敏 / 热转印协议',
+        conn: 'WiFi / 局域网 (TCP)', protocol: 'tspl', dpi: 203, gapMm: 2, density: 11, host: '192.168.1.100', port: 9100,
+        installed: false,
+        desc: '生成 TSPL 1-bit 位图指令（SIZE / GAP / BITMAP / PRINT），支持 WiFi 局域网 9100 端口直连。',
+        compat: '快麦、TSC、佳博 Gprinter、芯烨 Xprinter、汉印 HPRT、科诚等',
+      },
+      {
+        id: 'cpcl_bt_generic', name: '通用 CPCL 便携蓝牙驱动', version: '1.0.0', vendor: '通用便携标签协议',
+        conn: '蓝牙直连（待配对）', protocol: 'cpcl', dpi: 203, gapMm: 2, density: 10, host: '', port: 9100,
+        installed: false,
+        desc: '生成便携式蓝牙标签机通用的 CPCL 图形指令（CG + PRINT），便于后续绑定具体便携机型蓝牙插件。',
+        compat: '汉印便携机、佳博移动机、芝柯、启锐便携蓝牙机等',
+      },
+      {
+        id: 'system_export_png', name: '高清图片导出 / 系统打印', version: '1.0.0', vendor: 'Android / iOS 系统通道',
+        conn: '系统分享 / 保存相册', protocol: 'system_share', dpi: 300, gapMm: 2, density: 10, host: '', port: 9100,
+        installed: true,
+        desc: '导出 300DPI 标准黑白 PNG 高清图，支持系统分享发送给微信、AirPrint 或其他第三方标签 App。',
+        compat: '任意支持图片导入的打印软件或系统打印机',
+      },
+    ];
+    let activeDriverId = 'fanqie_default';
+
+    // 恢复本地离线存储（仅在无 URL 截图预设参数时加载草稿）
+    try {
+      const savedTemplates = localStorage.getItem('care_label_templates_v1');
+      if (savedTemplates) templates = JSON.parse(savedTemplates);
+      const savedDrivers = localStorage.getItem('care_label_drivers_v1');
+      if (savedDrivers) drivers = JSON.parse(savedDrivers);
+      const savedActive = localStorage.getItem('care_label_active_driver_v1');
+      if (savedActive) activeDriverId = savedActive;
+      if (!params.get('preset') && !params.get('width')) {
+        const savedDraft = localStorage.getItem('care_label_draft_v1');
+        if (savedDraft) state = { ...state, ...JSON.parse(savedDraft) };
+      }
+    } catch (_) {}
+
+    function persistAll() {
+      try {
+        localStorage.setItem('care_label_templates_v1', JSON.stringify(templates));
+        localStorage.setItem('care_label_drivers_v1', JSON.stringify(drivers));
+        localStorage.setItem('care_label_active_driver_v1', activeDriverId);
+        localStorage.setItem('care_label_draft_v1', JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    // 注册离线 Service Worker（PWA 安装到主屏幕后断网可用）
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // URL query presets for screenshot verification
+    if (params.get('tab') === 'fabric') activeTab = 1;
+    if (params.get('tab') === 'care') activeTab = 2;
+    if (params.get('preset') === 'invalid') {
+      state.fabrics = [
+        { id: 'cotton', pct: 80, customZh: '', customEn: '' },
+        { id: 'nylon', pct: 10, customZh: '', customEn: '' },
+      ];
+    } else if (params.get('preset') === 'blend') {
+      state.fabrics = [
+        { id: 'cotton', pct: 95, customZh: '', customEn: '' },
+        { id: 'elastane', pct: 5, customZh: '', customEn: '' },
+      ];
+    }
+    if (params.get('sheet') === 'templates') sheetOpen = true;
+    if (params.get('sheet') === 'drivers') driverSheetOpen = true;
+    if (params.get('sheet') === 'print') printModalOpen = true;
+    if (params.get('width')) state.labelWidth = Number(params.get('width')) || 40;
+
+    function getActiveDriver() {
+      return drivers.find(d => d.id === activeDriverId && d.installed) || drivers.find(d => d.installed) || drivers[0];
+    }
+    function shortDriverName() {
+      const n = getActiveDriver().name;
+      if (n.includes('番茄')) return '番茄打印';
+      if (n.includes('TSPL')) return 'TSPL';
+      if (n.includes('CPCL')) return 'CPCL';
+      if (n.includes('导出')) return '导出图片';
+      return n.slice(0, 6);
+    }
+
+    function getTotalPct(s = state) {
+      return s.fabrics.reduce((sum, f) => sum + (Number(f.pct) || 0), 0);
+    }
+    function getFabricError(s = state) {
+      if (s.fabrics.length === 0) return '请至少选择一种面料成分';
+      const total = getTotalPct(s);
+      if (total < 100) return `当前总和为 ${total}%，必须等于 100%（还差 ${100 - total}%）`;
+      if (total > 100) return `当前总和为 ${total}%，必须等于 100%（超出 ${total - 100}%）`;
+      return '';
+    }
+    function getFabricLines(s = state) {
+      if (s.fabrics.length === 0) return { zh: '面料 --', en: 'Fabric --' };
+      const zh = s.fabrics.map(f => {
+        const m = MATERIALS.find(x => x.id === f.id) || MATERIALS[0];
+        const name = f.id === 'other' && f.customZh.trim() ? f.customZh.trim() : m.zh;
+        return `${f.pct}%${name}`;
+      }).join(' ');
+      const en = s.fabrics.map(f => {
+        const m = MATERIALS.find(x => x.id === f.id) || MATERIALS[0];
+        const name = f.id === 'other' && f.customEn.trim() ? f.customEn.trim() : m.en;
+        return `${f.pct}% ${name}`;
+      }).join(' ');
+      return { zh: `面料 ${zh}`, en: `Fabric ${en}` };
+    }
+    function getOriginText(s = state) {
+      if (s.originId === 'custom') {
+        return `${s.customOriginZh.trim() || '中国制造'} / ${s.customOriginEn.trim() || 'Made in China'}`;
+      }
+      const o = ORIGINS.find(x => x.id === s.originId) || ORIGINS[0];
+      return `${o.zh} / ${o.en}`;
+    }
+
+    function renderLabelHtml(s, mmOverride) {
+      const mm = mmOverride || s.labelWidth;
+      const scale = mm / 40;
+      const fab = getFabricLines(s);
+      const fabErr = getFabricError(s);
+      const cares = CARE_CATEGORIES.map(cat => cat.options.find(o => o.id === s.care[cat.id]) || cat.options[0]);
+      const qc = s.qcCode.trim() || '--';
+
+      return `
+        <div class="ruler" style="width:${mm * 4.8}px">
+          <div class="ruler-tick"></div><div class="ruler-line"></div>
+          <span class="ruler-text">宽 ${mm}mm</span>
+          <div class="ruler-line"></div><div class="ruler-tick"></div>
+        </div>
+        <div class="care-label" style="--mm:${mm}; --s:${scale}">
+          <div class="stitch-mark"></div>
+          <div class="lbl-brand">${s.brand.trim() || '品牌名称'}</div>
+          <div class="lbl-style">${s.styleCode.trim() || '--'}</div>
+          <div class="lbl-fabric-box ${fabErr ? 'invalid' : ''}">
+            <div class="lbl-fabric-zh">${fab.zh}</div>
+            <div class="lbl-fabric-en">${fab.en}</div>
+          </div>
+          <div class="lbl-origin">${getOriginText(s)}</div>
+          <div class="lbl-divider"></div>
+          <div class="lbl-icons">${cares.map(c => careSvg(c.id, '#000')).join('')}</div>
+          <div class="lbl-care-list">
+            ${cares.map(c => `<div><div class="lbl-care-zh">${c.zh}</div><div class="lbl-care-en">${c.en}</div></div>`).join('')}
+          </div>
+          <div class="lbl-qc">质检：${qc} / QC:${qc}</div>
+        </div>
+        ${fabErr ? `<div class="preview-error-pill">⚠ ${fabErr}</div>` : ''}
+      `;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function render() {
+      const root = document.getElementById('root');
+      if (params.get('view') === 'widths') {
+        root.innerHTML = `
+          <div class="widths-gallery">
+            <div class="gallery-title">标签宽度等比例预览对比（30mm / 40mm / 50mm）</div>
+            <div class="gallery-sub">严格按物理宽度比例缩放，确保窄标不溢出、宽标排版饱满清晰</div>
+            <div class="gallery-row">
+              <div class="gallery-col">${renderLabelHtml(state, 30)}</div>
+              <div class="gallery-col">${renderLabelHtml(state, 40)}</div>
+              <div class="gallery-col">${renderLabelHtml(state, 50)}</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const fabErr = getFabricError();
+      const total = getTotalPct();
+
+      let editorHtml = '';
+      if (activeTab === 0) {
+        editorHtml = `
+          <div class="field-group">
+            <label class="field-label">品牌名称（大字加粗显示）</label>
+            <input class="input" value="${state.brand}" oninput="state.brand=this.value; updatePreviewOnly()" placeholder="例如：Hansey" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">货号</label>
+            <input class="input" value="${state.styleCode}" oninput="state.styleCode=this.value; updatePreviewOnly()" placeholder="例如：HS-W26C466AE" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">产地（下拉选择，也可自定义）</label>
+            <select class="select" onchange="state.originId=this.value; render()">
+              ${ORIGINS.map(o => `<option value="${o.id}" ${state.originId===o.id?'selected':''}>${o.zh} / ${o.en}</option>`).join('')}
+              <option value="custom" ${state.originId==='custom'?'selected':''}>自定义输入…</option>
+            </select>
+          </div>
+          ${state.originId === 'custom' ? `
+            <div class="field-group" style="display:flex;gap:8px;">
+              <input class="input" value="${state.customOriginZh}" placeholder="中文，如 意大利制造" oninput="state.customOriginZh=this.value; updatePreviewOnly()" />
+              <input class="input" value="${state.customOriginEn}" placeholder="英文，如 Made in Italy" oninput="state.customOriginEn=this.value; updatePreviewOnly()" />
+            </div>
+          ` : ''}
+          <div class="field-group">
+            <label class="field-label">质检号（自动显示为：质检：XX / QC:XX）</label>
+            <input class="input" value="${state.qcCode}" oninput="state.qcCode=this.value; updatePreviewOnly()" placeholder="例如：01" />
+          </div>
+          <div class="info-box">
+            当前驱动：${getActiveDriver().name}（${getActiveDriver().dpi} DPI）<br/>
+            如需安装或切换其他品牌打印机驱动，点击右上角绿色「${shortDriverName()}」徽标或「驱动」。
+          </div>
+        `;
+      } else if (activeTab === 1) {
+        editorHtml = `
+          <div class="status-bar ${fabErr ? 'err' : 'ok'}">
+            <span>${fabErr ? '✕' : '✓'}</span>
+            <span>${fabErr || '总计 100%，校验通过'}</span>
+          </div>
+          <label class="field-label">点击选择材质（可多选）</label>
+          <div class="chips">
+            ${MATERIALS.map(m => {
+              const sel = state.fabrics.some(f => f.id === m.id);
+              return `<button class="chip ${sel?'selected':''}" onclick="toggleFabric('${m.id}')">${sel?'✓ ':''}${m.display}</button>`;
+            }).join('')}
+          </div>
+          ${state.fabrics.length ? `<label class="field-label">设置每种材质百分比</label>` : ''}
+          ${state.fabrics.map((f, idx) => {
+            const m = MATERIALS.find(x => x.id === f.id);
+            return `
+              <div class="fabric-row clearfix">
+                <div class="fabric-row-top">
+                  <div style="flex:1">
+                    <div class="fabric-name">${m.display}</div>
+                    <div class="fabric-en">${f.id==='other' && f.customEn ? f.customEn : m.en}</div>
+                  </div>
+                  <button class="step-btn" onclick="stepPct(${idx}, -5)">−</button>
+                  <input class="pct-input" type="number" min="0" max="100" value="${f.pct}" oninput="setPct(${idx}, this.value)" />
+                  <span class="pct-unit">%</span>
+                  <button class="step-btn" onclick="stepPct(${idx}, 5)">+</button>
+                  <button class="remove-btn" onclick="toggleFabric('${f.id}')">✕</button>
+                </div>
+                ${fabErr ? `<button class="fill-link" onclick="autoFill(${idx})">自动补齐到100%</button>` : ''}
+              </div>
+            `;
+          }).join('')}
+        `;
+      } else {
+        editorHtml = CARE_CATEGORIES.map(cat => {
+          const cur = cat.options.find(o => o.id === state.care[cat.id]) || cat.options[0];
+          return `
+            <div class="care-group">
+              <div class="care-group-head">
+                <span class="cat-badge">${cat.title}</span>
+                <span class="cat-current">${cur.zh} / ${cur.en}</span>
+              </div>
+              <div class="care-grid">
+                ${cat.options.map(opt => {
+                  const sel = opt.id === cur.id;
+                  return `
+                    <button class="care-opt ${sel?'selected':''}" onclick="state.care['${cat.id}']='${opt.id}'; render()">
+                      ${careSvg(opt.id, sel ? '#1e3a8a' : '#1f2937')}
+                      <span>${opt.short}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const activeDrv = getActiveDriver();
+      const installedCount = drivers.filter(d => d.installed).length;
+      const printBtnLabel = activeDrv.protocol === 'fanqie_share' ? '用番茄打印' : `打印（${shortDriverName()}）`;
+      const widthPx = Math.ceil(((state.labelWidth * activeDrv.dpi / 25.4) + 7) / 8) * 8;
+      const heightPx = Math.round(72 * activeDrv.dpi / 25.4);
+      const tsplPreview = `SIZE ${state.labelWidth} mm, 72 mm\nGAP ${activeDrv.gapMm} mm, 0 mm\nDENSITY ${activeDrv.density}\nDIRECTION 1\nCLS\nBITMAP 0,0,${widthPx/8},${heightPx},0,<${(widthPx/8)*heightPx} bytes>\nPRINT ${state.printCopies},1`;
+
+      root.innerHTML = `
+        <div class="phone-frame">
+          <div class="app-bar">
+            <span class="app-title">服装洗水唛打印</span>
+            <button class="phase-badge" onclick="driverSheetOpen=true; render()">${shortDriverName()}</button>
+            <div class="app-bar-spacer"></div>
+            <button class="bar-btn" onclick="driverSheetOpen=true; render()">驱动</button>
+            <button class="bar-btn" onclick="sheetOpen=true; render()">模板(${templates.length})</button>
+            <button class="bar-btn" onclick="saveTemplate()">保存</button>
+          </div>
+          <div class="content">
+            <div class="card preview-panel">
+              <div class="panel-head">
+                <span class="panel-title">标签实时预览</span>
+                <div class="spacer"></div>
+                <div class="width-switch">
+                  ${[30,40,50].map(w => `<button class="width-btn ${state.labelWidth===w?'active':''}" onclick="state.labelWidth=${w}; render()">${w}mm</button>`).join('')}
+                </div>
+              </div>
+              <div class="preview-stage" id="preview-stage">
+                ${renderLabelHtml(state)}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="tabs-wrap">
+                <div class="tabs">
+                  <button class="tab-btn ${activeTab===0?'active':''}" onclick="activeTab=0; render()">基本信息</button>
+                  <button class="tab-btn ${activeTab===1?'active':''}" onclick="activeTab=1; render()">面料成分${fabErr?'<span class="dot-alert"></span>':''}</button>
+                  <button class="tab-btn ${activeTab===2?'active':''}" onclick="activeTab=2; render()">洗护要求</button>
+                </div>
+              </div>
+              <div class="editor-body">${editorHtml}</div>
+            </div>
+          </div>
+
+          <div class="bottom-bar">
+            <span class="copies-label">份数</span>
+            <button class="step-btn" onclick="state.printCopies=Math.max(1,state.printCopies-1); render()">−</button>
+            <input class="copies-val" value="${state.printCopies}" oninput="state.printCopies=Math.max(1,parseInt(this.value)||1)" />
+            <button class="step-btn" onclick="state.printCopies=Math.min(9999,state.printCopies+1); render()">+</button>
+            <button class="print-btn" onclick="printModalOpen=true; render()">${printBtnLabel}</button>
+          </div>
+        </div>
+
+        <div class="sheet-backdrop ${sheetOpen?'open':''}" onclick="if(event.target===this){sheetOpen=false; render();}">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-head">
+              <span class="sheet-title">我的模板库（本地离线）</span>
+              <button class="save-curr-btn" onclick="saveTemplate()">+ 存当前</button>
+            </div>
+            <div class="tpl-list">
+              ${templates.map(t => {
+                const fab = getFabricLines(t.data);
+                return `
+                  <div class="tpl-item">
+                    <div class="tpl-info">
+                      <div class="tpl-name-row">
+                        <span class="tpl-name">${t.name}</span>
+                        <span class="tpl-width">${t.data.labelWidth}mm</span>
+                      </div>
+                      <div class="tpl-meta">${t.data.brand} · ${t.data.styleCode}</div>
+                      <div class="tpl-time">${fab.zh} · 更新于 ${t.updatedAt}</div>
+                    </div>
+                    <button class="load-btn" onclick="loadTemplate('${t.id}')">调出</button>
+                    <button class="del-btn" onclick="deleteTemplate('${t.id}')">删除</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-backdrop ${driverSheetOpen?'open':''}" onclick="if(event.target===this){driverSheetOpen=false; render();}">
+          <div class="sheet" style="max-height:88vh">
+            <div class="sheet-handle"></div>
+            <div class="sheet-head">
+              <span class="sheet-title">打印驱动管理</span>
+              <button class="save-curr-btn" onclick="importModalOpen=true; render()">+ 安装/导入驱动</button>
+            </div>
+            <div class="banner-blue">
+              当前默认：<strong>${activeDrv.name}</strong>（已安装 ${installedCount} 个驱动）<br/>
+              切换其他品牌或新增打印机时，可在此安装/导入对应驱动配置。
+            </div>
+            <div class="tpl-list">
+              ${drivers.map(d => {
+                const isAct = d.id === activeDriverId && d.installed;
+                const badgeCls = isAct ? 'active' : (d.installed ? 'installed' : 'off');
+                const badgeTxt = isAct ? '当前主用' : (d.installed ? '已安装' : '未安装');
+                return `
+                  <div class="driver-card ${isAct ? 'active' : ''}">
+                    <div class="driver-head">
+                      <span class="driver-name">${d.name} v${d.version}</span>
+                      <span class="drv-badge ${badgeCls}">${badgeTxt}</span>
+                    </div>
+                    <div class="driver-meta">${d.vendor} · ${d.conn} · ${d.dpi} DPI</div>
+                    <div class="driver-desc">${d.desc}</div>
+                    <div class="driver-compat">兼容：${d.compat}</div>
+                    <div class="driver-actions">
+                      ${!d.installed
+                        ? `<button class="mini-primary" onclick="installDriver('${d.id}', true)">安装驱动</button>`
+                        : `${!isAct ? `<button class="mini-tonal" onclick="activeDriverId='${d.id}'; render(); toast('已切换默认驱动为「${d.name}」')">设为默认</button>` : ''}
+                           <button class="mini-outline" onclick="toast('支持设置 DPI、间距 GAP、浓度及 WiFi IP/开放平台 Key')">参数设置</button>
+                           ${installedCount > 1 && !isAct ? `<button class="mini-ghost" onclick="installDriver('${d.id}', false)">卸载</button>` : ''}`
+                      }
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-backdrop ${printModalOpen?'open':''}" onclick="if(event.target===this){printModalOpen=false; render();}">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-head">
+              <span class="sheet-title">准备打印 · ${activeDrv.name}</span>
+              <button class="mini-outline" onclick="printModalOpen=false; driverSheetOpen=true; render()">更换驱动</button>
+            </div>
+            <div class="banner-blue">
+              品牌/货号：<strong>${state.brand} / ${state.styleCode}</strong><br/>
+              规格：<strong>${state.labelWidth}mm</strong> · 清晰度：<strong>${activeDrv.dpi} DPI</strong>（${widthPx}px 字节对齐）· 份数：<strong>${state.printCopies} 份</strong>
+            </div>
+            <div class="driver-desc" style="margin-bottom:6px">
+              已按当前竖版洗水唛生成纯白底黑字无阴影光栅图（零乱码、ISO 3758 图标高清）：<br/>
+              • 选择「<strong>番茄打印</strong>」App 可直接排版打印（当前主用方式）。<br/>
+              • 若后期切换为局域网 TSPL 标签机，可直接发送以下指令到 <code>9100</code> 端口：
+            </div>
+            <div class="cmd-box">${tsplPreview}</div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="mini-outline" style="flex:1;padding:10px" onclick="downloadTsplCmd()">下载 TSPL</button>
+              <button class="mini-primary" style="flex:2;padding:10px;font-size:13.5px" onclick="exportLabelPng()">导出/发送至番茄打印</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-backdrop ${importModalOpen?'open':''}" onclick="if(event.target===this){importModalOpen=false; render();}">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-head">
+              <span class="sheet-title">安装新打印驱动</span>
+              <button class="mini-outline" onclick="importModalOpen=false; render()">关闭</button>
+            </div>
+            <div class="field-group">
+              <label class="field-label">驱动名称 *</label>
+              <input id="imp-name" class="input" placeholder="如：快麦 KM-118DW" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">打印协议</label>
+              <select id="imp-proto" class="select">
+                <option value="fanqie_share">番茄打印（图片/App调用）</option>
+                <option value="tspl" selected>TSPL 标签指令（WiFi/蓝牙）</option>
+                <option value="cpcl">CPCL 便携指令（蓝牙）</option>
+                <option value="system_share">系统打印 / 导出图片</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">适用机型（选填）</label>
+              <input id="imp-compat" class="input" placeholder="如：快麦 / 汉印 / 佳博" />
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="mini-outline" style="flex:1;padding:10px" onclick="importModalOpen=false; render()">取消</button>
+              <button class="mini-primary" style="flex:2;padding:10px" onclick="confirmImportDriver()">确认安装</button>
+            </div>
+          </div>
+        </div>
+      `;
+      persistAll();
+    }
+
+    function updatePreviewOnly() {
+      const stage = document.getElementById('preview-stage');
+      if (stage) stage.innerHTML = renderLabelHtml(state);
+      persistAll();
+    }
+    function toggleFabric(id) {
+      const idx = state.fabrics.findIndex(f => f.id === id);
+      if (idx >= 0) state.fabrics.splice(idx, 1);
+      else {
+        const remain = Math.max(0, 100 - getTotalPct());
+        state.fabrics.push({ id, pct: remain, customZh: '', customEn: '' });
+      }
+      render();
+    }
+    function stepPct(idx, d) {
+      state.fabrics[idx].pct = Math.max(0, Math.min(100, (Number(state.fabrics[idx].pct)||0) + d));
+      render();
+    }
+    function setPct(idx, val) {
+      state.fabrics[idx].pct = Math.max(0, Math.min(100, parseInt(val) || 0));
+      render();
+    }
+    function autoFill(idx) {
+      const others = state.fabrics.reduce((s, f, i) => i===idx ? s : s + (Number(f.pct)||0), 0);
+      state.fabrics[idx].pct = Math.max(0, Math.min(100, 100 - others));
+      render();
+    }
+    function saveTemplate() {
+      const name = (state.styleCode.trim() || state.brand.trim() || '新模板');
+      templates.unshift({
+        id: 't' + Date.now(),
+        name,
+        updatedAt: '刚刚',
+        data: JSON.parse(JSON.stringify(state)),
+      });
+      sheetOpen = false;
+      render();
+      toast(`模板「${name}」已保存到本机`);
+    }
+    function loadTemplate(id) {
+      const t = templates.find(x => x.id === id);
+      if (t) {
+        state = JSON.parse(JSON.stringify(t.data));
+        sheetOpen = false;
+        render();
+        toast(`已调出模板「${t.name}」`);
+      }
+    }
+    function deleteTemplate(id) {
+      templates = templates.filter(x => x.id !== id);
+      render();
+      toast('模板已删除');
+    }
+    function installDriver(id, install) {
+      const d = drivers.find(x => x.id === id);
+      if (d) {
+        d.installed = install;
+        render();
+        toast(install ? `已安装驱动「${d.name}」` : `已卸载驱动「${d.name}」`);
+      }
+    }
+    function confirmImportDriver() {
+      const name = (document.getElementById('imp-name').value || '').trim();
+      if (!name) { toast('请先填写驱动名称'); return; }
+      const protocol = document.getElementById('imp-proto').value;
+      const compat = (document.getElementById('imp-compat').value || name).trim();
+      const connMap = {
+        fanqie_share: '调用番茄打印App',
+        tspl: 'WiFi / 局域网 (TCP)',
+        cpcl: '蓝牙直连（待配对）',
+        system_share: '系统分享 / 保存相册',
+      };
+      const newDrv = {
+        id: 'custom_' + Date.now(), name, version: '1.0.0', vendor: '自定义安装',
+        conn: connMap[protocol] || '自定义', protocol, dpi: 203, gapMm: 2, density: 10,
+        host: '', port: 9100, installed: true,
+        desc: '用户手动安装的打印机驱动配置。', compat,
+      };
+      drivers.push(newDrv);
+      activeDriverId = newDrv.id;
+      importModalOpen = false;
+      render();
+      toast(`已安装并启用「${name}」`);
+    }
+    function downloadTsplCmd() {
+      const drv = getActiveDriver();
+      const widthPx = Math.ceil(((state.labelWidth * drv.dpi / 25.4) + 7) / 8) * 8;
+      const heightPx = Math.round(72 * drv.dpi / 25.4);
+      const txt = `SIZE ${state.labelWidth} mm, 72 mm\r\nGAP ${drv.gapMm} mm, 0 mm\r\nDENSITY ${drv.density}\r\nDIRECTION 1\r\nCLS\r\n; 需由 App 端填入 ${widthPx}x${heightPx} 1-bit 位图后发送至 9100 端口\r\nPRINT ${state.printCopies},1\r\n`;
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(state.styleCode || 'care_label').replace(/[^a-zA-Z0-9_-]/g, '_')}_${state.labelWidth}mm.tspl`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('已下载 TSPL 参数模板文件');
+    }
+    function svgToImage(svgStr) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+        img.src = url;
+      });
+    }
+    async function exportLabelPng() {
+      const fabErr = getFabricError();
+      if (fabErr) {
+        printModalOpen = false; activeTab = 1; render();
+        toast(fabErr);
+        return;
+      }
+      const drv = getActiveDriver();
+      const dpi = drv.dpi || 203;
+      const mm = state.labelWidth;
+      const W = Math.ceil(((mm * dpi / 25.4) + 7) / 8) * 8;
+      const s = W / 192;
+      const padX = Math.round(10 * s);
+      const cares = CARE_CATEGORIES.map(cat => cat.options.find(o => o.id === state.care[cat.id]) || cat.options[0]);
+      const fab = getFabricLines();
+      const qc = state.qcCode.trim() || '--';
+      const maxTextW = W - padX * 2;
+
+      const wrapLines = (ctx, text, maxW) => {
+        const words = text.split(' ');
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const next = cur ? cur + ' ' + w : w;
+          if (ctx.measureText(next).width > maxW && cur) { lines.push(cur); cur = w; }
+          else cur = next;
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      };
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = Math.round(W * 2.4);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      let y = Math.round(14 * s);
+      const font = (size, weight = 600) => `${weight} ${size * s}px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`;
+
+      ctx.font = font(22, 800);
+      ctx.fillText(state.brand.trim() || '品牌名称', W / 2, y); y += Math.round(27 * s);
+
+      ctx.font = font(10.5, 600);
+      ctx.fillText(state.styleCode.trim() || '--', W / 2, y); y += Math.round(19 * s);
+
+      ctx.font = font(10.2, 600);
+      ctx.fillText(fab.zh, W / 2, y); y += Math.round(14 * s);
+      ctx.font = font(8.6, 500);
+      ctx.fillText(fab.en, W / 2, y); y += Math.round(17 * s);
+
+      ctx.font = font(9, 500);
+      ctx.fillText(getOriginText(), W / 2, y); y += Math.round(17 * s);
+
+      ctx.fillRect(padX, y, maxTextW, Math.max(1, Math.round(1.2 * s)));
+      y += Math.round(10 * s);
+
+      const iconSize = Math.round(25 * s);
+      const stepX = (maxTextW - iconSize) / 4;
+      const imgs = await Promise.all(cares.map(c => svgToImage(careSvg(c.id, '#000'))));
+      imgs.forEach((im, i) => ctx.drawImage(im, padX + Math.round(i * stepX), y, iconSize, iconSize));
+      y += iconSize + Math.round(10 * s);
+
+      for (const c of cares) {
+        ctx.font = font(8.8, 600);
+        ctx.fillText(c.zh, W / 2, y); y += Math.round(11.5 * s);
+        ctx.font = font(6.9, 400);
+        for (const ln of wrapLines(ctx, c.en, maxTextW)) {
+          ctx.fillText(ln, W / 2, y);
+          y += Math.round(9.2 * s);
+        }
+        y += Math.round(4.5 * s);
+      }
+
+      y += Math.round(4 * s);
+      ctx.font = font(9.2, 700);
+      ctx.fillText(`质检：${qc} / QC:${qc}`, W / 2, y);
+      y += Math.round(24 * s);
+
+      // 裁切到真实内容高度
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = W;
+      outCanvas.height = y;
+      const octx = outCanvas.getContext('2d');
+      octx.fillStyle = '#fff';
+      octx.fillRect(0, 0, W, y);
+      octx.drawImage(canvas, 0, 0);
+
+      outCanvas.toBlob(async (blob) => {
+        if (!blob) { toast('生成图片失败'); return; }
+        const fileName = `${(state.styleCode || 'care_label').replace(/[^a-zA-Z0-9_-]/g, '_')}_${mm}mm_${dpi}dpi.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+        printModalOpen = false;
+        render();
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: fileName, text: `请在「番茄打印」中打印 ${state.printCopies} 份` });
+            toast('已调起分享，请选择「番茄打印」App');
+            return;
+          } catch (_) {}
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast(`已导出 ${W}×${y}px 高清标签图，可直接导入「番茄打印」打印 ${state.printCopies} 份`);
+      }, 'image/png');
+    }
+
+    render();
+  </script>
+</body>
+</html>
