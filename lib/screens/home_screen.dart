@@ -341,12 +341,15 @@ class _HomeScreenState extends State<HomeScreen> {
         titleSpacing: 14,
         title: Row(
           children: [
-            const Text(
-              '服装洗水唛打印',
-              style: TextStyle(
-                fontSize: 17.5,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
+            const Flexible(
+              child: Text(
+                '服装洗水唛打印',
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 17.5,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF0F172A),
+                ),
               ),
             ),
             const SizedBox(width: 7),
@@ -485,43 +488,61 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.visibility_outlined,
-                size: 17,
-                color: Color(0xFF475569),
-              ),
-              const SizedBox(width: 6),
-              const Text(
-                '标签实时预览',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.visibility_outlined,
+                      size: 17,
+                      color: Color(0xFF475569),
+                    ),
+                    SizedBox(width: 6),
+                    Text(
+                      '标签实时预览',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const Spacer(),
-              _WidthSelector(
-                selected: _data.labelWidth,
-                onChanged: (w) => _updateData(_data.copyWith(labelWidth: w)),
-              ),
-              if (collapsible) ...[
-                const SizedBox(width: 4),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: _previewExpanded ? '收起预览' : '展开预览',
-                  onPressed: () =>
-                      setState(() => _previewExpanded = !_previewExpanded),
-                  icon: Icon(
-                    _previewExpanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                    color: const Color(0xFF475569),
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _WidthSelector(
+                      selected: _data.labelWidth,
+                      onChanged: (w) =>
+                          _updateData(_data.copyWith(labelWidth: w)),
+                    ),
+                    if (collapsible) ...[
+                      const SizedBox(width: 4),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: _previewExpanded ? '收起预览' : '展开预览',
+                        onPressed: () => setState(
+                          () => _previewExpanded = !_previewExpanded,
+                        ),
+                        icon: Icon(
+                          _previewExpanded
+                              ? Icons.keyboard_arrow_up
+                              : Icons.keyboard_arrow_down,
+                          color: const Color(0xFF475569),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
-            ],
+            ),
           ),
           if (!collapsible || _previewExpanded) ...[
             const SizedBox(height: 12),
