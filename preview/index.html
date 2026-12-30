@@ -721,6 +721,79 @@
     }
     .gallery-col { display: flex; flex-direction: column; align-items: center; }
 
+    /* 自定义尺寸 / 自定义成分 / 导出 */
+    .size-controls {
+      margin-top: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .size-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .size-label { font-size: 12.5px; font-weight: 700; color: #334155; white-space: nowrap; }
+    .size-input {
+      width: 84px; border: 1px solid var(--border-strong); background: #fff;
+      border-radius: 8px; padding: 7px 9px; font-size: 14px; font-weight: 700; outline: none;
+    }
+    .size-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(30,64,175,0.12); }
+    .size-unit { font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
+    .seg { display: inline-flex; background: #e8edf3; border-radius: 8px; padding: 2px; gap: 2px; }
+    .seg-btn {
+      border: none; background: transparent; color: var(--text-sub);
+      font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+    .size-actual { font-size: 12.5px; font-weight: 700; color: #1e3a8a; }
+    .size-error { font-size: 12.5px; font-weight: 700; color: var(--danger); }
+    .care-label { overflow: hidden; }
+    .lbl-fabric-zh, .lbl-fabric-en, .lbl-origin, .lbl-care-zh, .lbl-care-en, .lbl-style {
+      word-break: break-word; overflow-wrap: anywhere; width: 100%;
+    }
+    .custom-fabric-inputs { display: flex; gap: 8px; margin-top: 8px; }
+    .custom-fabric-inputs .input { padding: 8px 10px; font-size: 13.5px; }
+    .add-custom-btn {
+      width: 100%; border: 1.5px dashed var(--primary-border); background: var(--primary-soft);
+      color: var(--primary); font-size: 13.5px; font-weight: 700;
+      padding: 10px; border-radius: 10px; cursor: pointer; margin-bottom: 12px;
+    }
+    .lib-wrap { margin-bottom: 12px; }
+    .lib-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 1.2px solid var(--border-strong); background: #fff; color: #1e293b;
+      font-size: 12.5px; font-weight: 600; padding: 6px 6px 6px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .lib-del {
+      border: none; background: #f1f5f9; color: #64748b; width: 18px; height: 18px;
+      border-radius: 50%; font-size: 11px; line-height: 1; cursor: pointer; padding: 0;
+    }
+    .export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .export-btn {
+      flex: 1; min-width: 96px; border: none; background: var(--primary); color: #fff;
+      font-size: 13.5px; font-weight: 700; padding: 11px 10px; border-radius: 10px; cursor: pointer;
+    }
+    .export-btn.secondary { background: #dbeafe; color: #1e40af; }
+    .export-btn.ghost { background: #fff; color: #334155; border: 1px solid var(--border-strong); }
+    .bt-status { font-size: 12.5px; color: var(--text-sub); line-height: 1.45; margin-top: 8px; }
+    .bt-status.err { color: var(--danger); font-weight: 600; }
+    .bt-status.ok { color: #047857; font-weight: 600; }
+
+    /* 系统打印：只打标签本身 */
+    #print-area { display: none; }
+    @media print {
+      body { background: #fff !important; }
+      .phone-frame, .sheet-backdrop, .toast { display: none !important; }
+      #print-area { display: block !important; }
+      .print-label {
+        page-break-after: always; break-after: page;
+        page-break-inside: avoid; break-inside: avoid;
+        overflow: hidden; margin: 0; box-shadow: none; border: none; border-radius: 0;
+      }
+      .print-label:last-child { page-break-after: auto; break-after: auto; }
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -854,6 +927,10 @@
       customOriginEn: '',
       qcCode: '01',
       labelWidth: 40,
+      sizeMode: 'preset',      // 'preset'（30/40/50）| 'custom'（自定义宽度）
+      customWidth: 35.5,       // 自定义宽度 mm，可小数，20–100
+      heightMode: 'auto',      // 'auto'（按内容）| 'manual'（手动高度）
+      customHeight: 70,        // 手动高度 mm，20–200
       printCopies: 1,
       fabrics: [{ id: 'cotton', pct: 100, customZh: '', customEn: '' }],
       care: {
@@ -897,7 +974,7 @@
       },
       {
         id: 'tspl_wifi_generic', name: '通用 TSPL 标签机驱动', version: '1.0.0', vendor: '通用热敏 / 热转印协议',
-        conn: 'WiFi / 局域网 (TCP)', protocol: 'tspl', dpi: 203, gapMm: 2, density: 11, host: '192.168.1.100', port: 9100,
+        conn: 'WiFi / 局域网 (TCP)', protocol: 'tspl', dpi: 203, gapMm: 2, density: 11, host: '', port: 9100,
         installed: false,
         desc: '生成 TSPL 1-bit 位图指令（SIZE / GAP / BITMAP / PRINT），支持 WiFi 局域网 9100 端口直连。',
         compat: '快麦、TSC、佳博 Gprinter、芯烨 Xprinter、汉印 HPRT、科诚等',
@@ -918,6 +995,37 @@
       },
     ];
     let activeDriverId = 'fanqie_default';
+    let materialLibrary = [];   // 本地材质库：[{zh, en}]，自定义成分可复用/删除
+    let btStatus = '';          // 蓝牙状态文案
+    let btStatusKind = '';      // '' | 'ok' | 'err'
+    let btDevice = null;
+    let btCharacteristic = null;
+
+    // 旧模板/草稿兼容：补齐新字段（自定义尺寸、自定义成分），不改旧字段含义
+    function normalizeState(raw) {
+      const s = { ...JSON.parse(JSON.stringify(defaultState)), ...(raw || {}) };
+      s.care = { ...defaultState.care, ...((raw && raw.care) || {}) };
+      if (![30, 40, 50].includes(Number(s.labelWidth))) {
+        // 旧数据里非常规宽度视为自定义宽度
+        if (s.sizeMode !== 'custom' && Number(s.labelWidth) > 0) {
+          s.sizeMode = 'custom';
+          s.customWidth = Number(s.labelWidth);
+        }
+        s.labelWidth = [30, 40, 50].includes(Number(s.labelWidth)) ? Number(s.labelWidth) : 40;
+      }
+      if (s.sizeMode !== 'custom') s.sizeMode = 'preset';
+      s.customWidth = Number(s.customWidth) > 0 ? Number(s.customWidth) : 35.5;
+      if (s.heightMode !== 'manual') s.heightMode = 'auto';
+      s.customHeight = Number(s.customHeight) > 0 ? Number(s.customHeight) : 70;
+      s.printCopies = Math.max(1, Math.min(9999, parseInt(s.printCopies) || 1));
+      s.fabrics = (Array.isArray(s.fabrics) ? s.fabrics : []).map(f => ({
+        id: String(f.id || 'other'),
+        pct: Number(f.pct) || 0,
+        customZh: String(f.customZh || ''),
+        customEn: String(f.customEn || ''),
+      }));
+      return s;
+    }
 
     // 恢复本地离线存储（仅在无 URL 截图预设参数时加载草稿）
     try {
@@ -927,11 +1035,16 @@
       if (savedDrivers) drivers = JSON.parse(savedDrivers);
       const savedActive = localStorage.getItem('care_label_active_driver_v1');
       if (savedActive) activeDriverId = savedActive;
+      const savedLib = localStorage.getItem('care_label_material_library_v1');
+      if (savedLib) materialLibrary = JSON.parse(savedLib).filter(x => x && (x.zh || x.en));
       if (!params.get('preset') && !params.get('width')) {
         const savedDraft = localStorage.getItem('care_label_draft_v1');
-        if (savedDraft) state = { ...state, ...JSON.parse(savedDraft) };
+        if (savedDraft) state = normalizeState(JSON.parse(savedDraft));
       }
     } catch (_) {}
+    state = normalizeState(state);
+    // 已存驱动里若带旧的硬编码 IP，清掉（不预设任何打印机地址）
+    drivers.forEach(d => { if (d.host) d.host = ''; });
 
     function persistAll() {
       try {
@@ -939,6 +1052,7 @@
         localStorage.setItem('care_label_drivers_v1', JSON.stringify(drivers));
         localStorage.setItem('care_label_active_driver_v1', activeDriverId);
         localStorage.setItem('care_label_draft_v1', JSON.stringify(state));
+        localStorage.setItem('care_label_material_library_v1', JSON.stringify(materialLibrary));
       } catch (_) {}
     }
 
@@ -965,6 +1079,19 @@
     if (params.get('sheet') === 'drivers') driverSheetOpen = true;
     if (params.get('sheet') === 'print') printModalOpen = true;
     if (params.get('width')) state.labelWidth = Number(params.get('width')) || 40;
+    if (params.get('size') === 'custom') state.sizeMode = 'custom';
+    if (params.get('customWidth')) { state.sizeMode = 'custom'; state.customWidth = Number(params.get('customWidth')) || state.customWidth; }
+    if (params.get('heightMode') === 'manual') state.heightMode = 'manual';
+    if (params.get('customHeight')) { state.heightMode = 'manual'; state.customHeight = Number(params.get('customHeight')) || state.customHeight; }
+    if (params.get('copies')) state.printCopies = Math.max(1, parseInt(params.get('copies')) || 1);
+    if (params.get('preset') === 'customblend') {
+      state.fabrics = [
+        { id: 'cotton', pct: 60, customZh: '', customEn: '' },
+        { id: 'custom_demo', pct: 35, customZh: '再生纤维素纤维', customEn: 'regenerated cellulose fiber' },
+        { id: 'elastane', pct: 5, customZh: '', customEn: '' },
+      ];
+    }
+    state = normalizeState(state);
 
     function getActiveDriver() {
       return drivers.find(d => d.id === activeDriverId && d.installed) || drivers.find(d => d.installed) || drivers[0];
@@ -978,29 +1105,85 @@
       return n.slice(0, 6);
     }
 
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    // 数字格式化：35.50 -> 35.5，40 -> 40（最多 2 位小数）
+    function fmtNum(n) {
+      const v = Math.round(Number(n) * 100) / 100;
+      return String(v);
+    }
+    function isCustomFabric(f) {
+      return f.id === 'other' || String(f.id).startsWith('custom_');
+    }
+    function fabricNames(f) {
+      const m = MATERIALS.find(x => x.id === f.id);
+      const zh = (f.customZh || '').trim() || (m ? m.zh : '其他');
+      const en = (f.customEn || '').trim() || (m ? m.en : 'other');
+      return { zh, en };
+    }
     function getTotalPct(s = state) {
-      return s.fabrics.reduce((sum, f) => sum + (Number(f.pct) || 0), 0);
+      return Math.round(s.fabrics.reduce((sum, f) => sum + (Number(f.pct) || 0), 0) * 100) / 100;
     }
     function getFabricError(s = state) {
       if (s.fabrics.length === 0) return '请至少选择一种面料成分';
+      const unnamed = s.fabrics.find(f => isCustomFabric(f) && !(f.customZh || '').trim() && !(f.customEn || '').trim() && f.id !== 'other');
+      if (unnamed) return '有自定义成分还没填写名称，请填写中文名或英文名';
       const total = getTotalPct(s);
-      if (total < 100) return `当前总和为 ${total}%，必须等于 100%（还差 ${100 - total}%）`;
-      if (total > 100) return `当前总和为 ${total}%，必须等于 100%（超出 ${total - 100}%）`;
+      if (total < 100) return `当前总和为 ${fmtNum(total)}%，必须等于 100%（还差 ${fmtNum(100 - total)}%）`;
+      if (total > 100) return `当前总和为 ${fmtNum(total)}%，必须等于 100%（超出 ${fmtNum(total - 100)}%）`;
       return '';
     }
     function getFabricLines(s = state) {
       if (s.fabrics.length === 0) return { zh: '面料 --', en: 'Fabric --' };
-      const zh = s.fabrics.map(f => {
-        const m = MATERIALS.find(x => x.id === f.id) || MATERIALS[0];
-        const name = f.id === 'other' && f.customZh.trim() ? f.customZh.trim() : m.zh;
-        return `${f.pct}%${name}`;
-      }).join(' ');
-      const en = s.fabrics.map(f => {
-        const m = MATERIALS.find(x => x.id === f.id) || MATERIALS[0];
-        const name = f.id === 'other' && f.customEn.trim() ? f.customEn.trim() : m.en;
-        return `${f.pct}% ${name}`;
-      }).join(' ');
+      const zh = s.fabrics.map(f => `${fmtNum(f.pct)}%${fabricNames(f).zh}`).join(' ');
+      const en = s.fabrics.map(f => `${fmtNum(f.pct)}% ${fabricNames(f).en}`).join(' ');
       return { zh: `面料 ${zh}`, en: `Fabric ${en}` };
+    }
+    // ---- 尺寸 ----
+    function getLabelWidthMm(s = state) {
+      return s.sizeMode === 'custom' ? Number(s.customWidth) : Number(s.labelWidth);
+    }
+    function getSizeError(s = state) {
+      const w = getLabelWidthMm(s);
+      if (!isFinite(w) || w <= 0) return '请输入标签宽度（mm）';
+      if (s.sizeMode === 'custom' && (w < 20 || w > 100)) {
+        return `自定义宽度须在 20–100mm 之间，当前为 ${fmtNum(w)}mm，请改小/改大后再打印`;
+      }
+      if (s.heightMode === 'manual') {
+        const h = Number(s.customHeight);
+        if (!isFinite(h) || h <= 0) return '请输入标签高度（mm）';
+        if (h < 20 || h > 200) return `手动高度须在 20–200mm 之间，当前为 ${fmtNum(h)}mm`;
+      }
+      return '';
+    }
+    // 实际高：手动用设定值；自动按内容排版测算（与 PDF/打印同一套排版）
+    function getLabelHeightMm(s = state) {
+      if (s.heightMode === 'manual' && Number(s.customHeight) > 0) return Number(s.customHeight);
+      return measureLabelHeightMm(s);
+    }
+    function getLabelSize(s = state) {
+      return { widthMm: getLabelWidthMm(s), heightMm: Math.round(getLabelHeightMm(s) * 10) / 10 };
+    }
+    function sizeText(s = state) {
+      const { widthMm, heightMm } = getLabelSize(s);
+      return `${fmtNum(widthMm)} × ${fmtNum(heightMm)}mm`;
+    }
+    // 打印/导出统一校验：尺寸 + 成分总和
+    function validateForOutput(s = state) {
+      return getSizeError(s) || getFabricError(s) || '';
+    }
+    function rememberMaterial(zh, en) {
+      zh = (zh || '').trim(); en = (en || '').trim();
+      if (!zh && !en) return;
+      if (MATERIALS.some(m => m.zh === zh && m.en === en)) return;
+      const hit = materialLibrary.find(x => x.zh === zh && x.en === en);
+      if (!hit) materialLibrary.push({ zh, en });
+    }
+    function rememberCustomFabrics(s = state) {
+      s.fabrics.forEach(f => { if (isCustomFabric(f)) rememberMaterial(f.customZh, f.customEn); });
     }
     function getOriginText(s = state) {
       if (s.originId === 'custom') {
@@ -1010,38 +1193,165 @@
       return `${o.zh} / ${o.en}`;
     }
 
+    // ---- 标签排版引擎：预览测高 / PNG / PDF / 蓝牙位图共用同一套行高与换行 ----
+    const LABEL_FONT = '-apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+    function wrapTextLines(ctx, text, maxW) {
+      const tokens = String(text).match(/[A-Za-z]+(?:[-'][A-Za-z]+)*|\d+(?:\.\d+)?%?|\s+|./g) || [];
+      const lines = [];
+      let cur = '';
+      const pushCur = () => { if (cur.trim()) lines.push(cur.trim()); cur = ''; };
+      for (const tok of tokens) {
+        if (/^\s+$/.test(tok)) {
+          if (cur && ctx.measureText(cur + ' ').width <= maxW) cur += ' ';
+          continue;
+        }
+        if (ctx.measureText(cur + tok).width <= maxW) { cur += tok; continue; }
+        if (cur.trim()) { pushCur(); }
+        if (ctx.measureText(tok).width <= maxW) { cur = tok; continue; }
+        // 单个词本身超宽：逐字断行
+        for (const ch of tok) {
+          if (ctx.measureText(cur + ch).width > maxW && cur) pushCur();
+          cur += ch;
+        }
+      }
+      pushCur();
+      return lines.length ? lines : [''];
+    }
+    // 在宽度 W(px)、缩放 s 下排版；draw=true 时真正绘制（imgs 为洗护图标 Image 数组）
+    function layoutLabel(ctx, sState, W, s, draw, imgs) {
+      const padX = 10 * s;
+      const maxW = W - padX * 2;
+      const fab = getFabricLines(sState);
+      const cares = CARE_CATEGORIES.map(cat => cat.options.find(o => o.id === sState.care[cat.id]) || cat.options[0]);
+      const qc = (sState.qcCode || '').trim() || '--';
+      const setFont = (size, weight) => { ctx.font = `${weight} ${size * s}px ${LABEL_FONT}`; };
+      let y = 14 * s;
+      if (draw) {
+        ctx.fillStyle = '#e5e7eb';
+        ctx.fillRect(W / 2 - W * 0.21, y, W * 0.42, Math.max(1, 1.5 * s));
+        ctx.fillStyle = '#000';
+      }
+      y += 11.5 * s;
+      const block = (text, size, weight, lineH, gapAfter, color) => {
+        setFont(size, weight);
+        const lines = wrapTextLines(ctx, text, maxW);
+        if (draw) {
+          ctx.fillStyle = color || '#000';
+          lines.forEach((ln, i) => ctx.fillText(ln, W / 2, y + i * lineH * s));
+        }
+        y += lines.length * lineH * s + gapAfter * s;
+      };
+      block((sState.brand || '').trim() || '品牌名称', 22, 800, 24.6, 5);
+      block((sState.styleCode || '').trim() || '--', 10.5, 600, 13.1, 10, '#111827');
+      block(fab.zh, 10.2, 600, 13.5, 1.5);
+      block(fab.en, 8.6, 500, 11, 8, '#1f2937');
+      block(getOriginText(sState), 9, 500, 11.7, 9, '#111827');
+      if (draw) { ctx.fillStyle = '#000'; ctx.fillRect(padX, y, maxW, Math.max(1, 1 * s)); }
+      y += 10 * s;
+      const iconSize = 25 * s;
+      if (draw && imgs) {
+        const stepX = (maxW - iconSize) / 4;
+        imgs.forEach((im, i) => ctx.drawImage(im, padX + i * stepX, y, iconSize, iconSize));
+      }
+      y += iconSize + 9 * s;
+      cares.forEach((c, i) => {
+        block(c.zh, 8.8, 600, 11, 0);
+        block(c.en, 6.9, 400, 8.6, i === cares.length - 1 ? 9 : 5.5, '#1f2937');
+      });
+      block(`质检：${qc} / QC:${qc}`, 9.2, 700, 11.5, 0);
+      y += 16 * s;
+      return y;
+    }
+    let __measureCtx = null;
+    function measureLabelHeightMm(sState) {
+      try {
+        if (!__measureCtx) __measureCtx = document.createElement('canvas').getContext('2d');
+        const dpi = 300;
+        const W = Math.round(getLabelWidthMm(sState) * dpi / 25.4);
+        const hPx = layoutLabel(__measureCtx, sState, W, W / 192, false, null);
+        return hPx / dpi * 25.4;
+      } catch (_) { return 70; }
+    }
+    // 按目标 dpi 渲染标签 canvas；手动高度时内容超高自动缩字号，保证不溢出不裁切
+    async function renderLabelCanvas(sState, dpi) {
+      const widthMm = getLabelWidthMm(sState);
+      const W = Math.max(1, Math.round(widthMm * dpi / 25.4));
+      const cares = CARE_CATEGORIES.map(cat => cat.options.find(o => o.id === sState.care[cat.id]) || cat.options[0]);
+      const imgs = await Promise.all(cares.map(c => svgToImage(careSvg(c.id, '#000'))));
+      let s = W / 192;
+      const scratch = document.createElement('canvas').getContext('2d');
+      let naturalH = layoutLabel(scratch, sState, W, s, false, null);
+      let targetH = naturalH;
+      if (sState.heightMode === 'manual' && Number(sState.customHeight) > 0) {
+        targetH = Math.round(Number(sState.customHeight) * dpi / 25.4);
+        for (let i = 0; i < 4 && naturalH > targetH; i++) {
+          s *= (targetH / naturalH) * 0.995;
+          naturalH = layoutLabel(scratch, sState, W, s, false, null);
+        }
+      }
+      const H = Math.max(1, Math.round(targetH));
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      layoutLabel(ctx, sState, W, s, true, imgs);
+      return { canvas, widthMm, heightMm: Math.round(H / dpi * 25.4 * 10) / 10 };
+    }
+
     function renderLabelHtml(s, mmOverride) {
-      const mm = mmOverride || s.labelWidth;
+      const mm = mmOverride || getLabelWidthMm(s);
+      const probe = mmOverride ? { ...s, sizeMode: 'custom', customWidth: mmOverride, heightMode: 'auto' } : s;
+      const heightMm = Math.round(getLabelHeightMm(probe) * 10) / 10;
       const scale = mm / 40;
       const fab = getFabricLines(s);
       const fabErr = getFabricError(s);
       const cares = CARE_CATEGORIES.map(cat => cat.options.find(o => o.id === s.care[cat.id]) || cat.options[0]);
-      const qc = s.qcCode.trim() || '--';
+      const qc = (s.qcCode || '').trim() || '--';
 
       return `
         <div class="ruler" style="width:${mm * 4.8}px">
           <div class="ruler-tick"></div><div class="ruler-line"></div>
-          <span class="ruler-text">宽 ${mm}mm</span>
+          <span class="ruler-text" data-size-text>宽×高 ${fmtNum(mm)} × ${fmtNum(heightMm)}mm</span>
           <div class="ruler-line"></div><div class="ruler-tick"></div>
         </div>
-        <div class="care-label" style="--mm:${mm}; --s:${scale}">
+        <div class="care-label" data-care-label data-width-mm="${mm}" data-height-mm="${heightMm}" style="--mm:${mm}; --s:${scale}; height:${heightMm * 4.8}px">
+          ${labelInnerHtml(s)}
+        </div>
+        ${fabErr ? `<div class="preview-error-pill">⚠ ${esc(fabErr)}</div>` : ''}
+      `;
+    }
+    function labelInnerHtml(s) {
+      const fab = getFabricLines(s);
+      const fabErr = getFabricError(s);
+      const cares = CARE_CATEGORIES.map(cat => cat.options.find(o => o.id === s.care[cat.id]) || cat.options[0]);
+      const qc = (s.qcCode || '').trim() || '--';
+      return `
           <div class="stitch-mark"></div>
-          <div class="lbl-brand">${s.brand.trim() || '品牌名称'}</div>
-          <div class="lbl-style">${s.styleCode.trim() || '--'}</div>
+          <div class="lbl-brand">${esc((s.brand || '').trim() || '品牌名称')}</div>
+          <div class="lbl-style">${esc((s.styleCode || '').trim() || '--')}</div>
           <div class="lbl-fabric-box ${fabErr ? 'invalid' : ''}">
-            <div class="lbl-fabric-zh">${fab.zh}</div>
-            <div class="lbl-fabric-en">${fab.en}</div>
+            <div class="lbl-fabric-zh">${esc(fab.zh)}</div>
+            <div class="lbl-fabric-en">${esc(fab.en)}</div>
           </div>
-          <div class="lbl-origin">${getOriginText(s)}</div>
+          <div class="lbl-origin">${esc(getOriginText(s))}</div>
           <div class="lbl-divider"></div>
           <div class="lbl-icons">${cares.map(c => careSvg(c.id, '#000')).join('')}</div>
           <div class="lbl-care-list">
-            ${cares.map(c => `<div><div class="lbl-care-zh">${c.zh}</div><div class="lbl-care-en">${c.en}</div></div>`).join('')}
+            ${cares.map(c => `<div><div class="lbl-care-zh">${esc(c.zh)}</div><div class="lbl-care-en">${esc(c.en)}</div></div>`).join('')}
           </div>
-          <div class="lbl-qc">质检：${qc} / QC:${qc}</div>
-        </div>
-        ${fabErr ? `<div class="preview-error-pill">⚠ ${fabErr}</div>` : ''}
+          <div class="lbl-qc">质检：${esc(qc)} / QC:${esc(qc)}</div>
       `;
+    }
+    // 预览内容超出设定高度时自动缩字号（不溢出、不裁切）
+    function fitPreviewLabels(rootEl) {
+      (rootEl || document).querySelectorAll('[data-care-label]').forEach(el => {
+        let s = parseFloat(getComputedStyle(el).getPropertyValue('--s')) || 1;
+        for (let i = 0; i < 6 && el.scrollHeight > el.clientHeight + 1; i++) {
+          s *= (el.clientHeight / el.scrollHeight) * 0.99;
+          el.style.setProperty('--s', s);
+        }
+      });
     }
 
     function toast(msg) {
@@ -1066,6 +1376,7 @@
             </div>
           </div>
         `;
+        fitPreviewLabels(root);
         return;
       }
 
@@ -1077,11 +1388,11 @@
         editorHtml = `
           <div class="field-group">
             <label class="field-label">品牌名称（大字加粗显示）</label>
-            <input class="input" value="${state.brand}" oninput="state.brand=this.value; updatePreviewOnly()" placeholder="例如：Hansey" />
+            <input class="input" value="${esc(state.brand)}" oninput="state.brand=this.value; updatePreviewOnly()" placeholder="例如：Hansey" />
           </div>
           <div class="field-group">
             <label class="field-label">货号</label>
-            <input class="input" value="${state.styleCode}" oninput="state.styleCode=this.value; updatePreviewOnly()" placeholder="例如：HS-W26C466AE" />
+            <input class="input" value="${esc(state.styleCode)}" oninput="state.styleCode=this.value; updatePreviewOnly()" placeholder="例如：HS-W26C466AE" />
           </div>
           <div class="field-group">
             <label class="field-label">产地（下拉选择，也可自定义）</label>
@@ -1092,13 +1403,13 @@
           </div>
           ${state.originId === 'custom' ? `
             <div class="field-group" style="display:flex;gap:8px;">
-              <input class="input" value="${state.customOriginZh}" placeholder="中文，如 意大利制造" oninput="state.customOriginZh=this.value; updatePreviewOnly()" />
-              <input class="input" value="${state.customOriginEn}" placeholder="英文，如 Made in Italy" oninput="state.customOriginEn=this.value; updatePreviewOnly()" />
+              <input class="input" value="${esc(state.customOriginZh)}" placeholder="中文，如 意大利制造" oninput="state.customOriginZh=this.value; updatePreviewOnly()" />
+              <input class="input" value="${esc(state.customOriginEn)}" placeholder="英文，如 Made in Italy" oninput="state.customOriginEn=this.value; updatePreviewOnly()" />
             </div>
           ` : ''}
           <div class="field-group">
             <label class="field-label">质检号（自动显示为：质检：XX / QC:XX）</label>
-            <input class="input" value="${state.qcCode}" oninput="state.qcCode=this.value; updatePreviewOnly()" placeholder="例如：01" />
+            <input class="input" value="${esc(state.qcCode)}" oninput="state.qcCode=this.value; updatePreviewOnly()" placeholder="例如：01" />
           </div>
           <div class="info-box">
             当前驱动：${getActiveDriver().name}（${getActiveDriver().dpi} DPI）<br/>
@@ -1107,9 +1418,9 @@
         `;
       } else if (activeTab === 1) {
         editorHtml = `
-          <div class="status-bar ${fabErr ? 'err' : 'ok'}">
+          <div class="status-bar ${fabErr ? 'err' : 'ok'}" id="fabric-status">
             <span>${fabErr ? '✕' : '✓'}</span>
-            <span>${fabErr || '总计 100%，校验通过'}</span>
+            <span>${esc(fabErr || '总计 100%，校验通过')}</span>
           </div>
           <label class="field-label">点击选择材质（可多选）</label>
           <div class="chips">
@@ -1118,22 +1429,42 @@
               return `<button class="chip ${sel?'selected':''}" onclick="toggleFabric('${m.id}')">${sel?'✓ ':''}${m.display}</button>`;
             }).join('')}
           </div>
+          <button class="add-custom-btn" onclick="addCustomFabric()">+ 添加自定义成分</button>
+          ${materialLibrary.length ? `
+            <div class="lib-wrap">
+              <label class="field-label">我的材质库（点选复用，× 删除）</label>
+              <div class="chips" style="margin-bottom:0">
+                ${materialLibrary.map((x, i) => `
+                  <span class="lib-chip" onclick="useLibraryMaterial(${i})">${esc(x.zh || x.en)}${x.en && x.zh ? ` / ${esc(x.en)}` : ''}
+                    <button class="lib-del" title="从材质库删除" onclick="event.stopPropagation(); deleteLibraryMaterial(${i})">×</button>
+                  </span>`).join('')}
+              </div>
+            </div>` : ''}
           ${state.fabrics.length ? `<label class="field-label">设置每种材质百分比</label>` : ''}
           ${state.fabrics.map((f, idx) => {
             const m = MATERIALS.find(x => x.id === f.id);
+            const names = fabricNames(f);
+            const custom = isCustomFabric(f);
             return `
               <div class="fabric-row clearfix">
                 <div class="fabric-row-top">
-                  <div style="flex:1">
-                    <div class="fabric-name">${m.display}</div>
-                    <div class="fabric-en">${f.id==='other' && f.customEn ? f.customEn : m.en}</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="fabric-name">${esc(custom ? (names.zh || '自定义成分') : m.display)}</div>
+                    <div class="fabric-en">${esc(names.en)}</div>
                   </div>
                   <button class="step-btn" onclick="stepPct(${idx}, -5)">−</button>
-                  <input class="pct-input" type="number" min="0" max="100" value="${f.pct}" oninput="setPct(${idx}, this.value)" />
+                  <input class="pct-input" type="number" min="0" max="100" step="0.5" value="${f.pct}" oninput="setPct(${idx}, this.value)" onchange="render()" />
                   <span class="pct-unit">%</span>
                   <button class="step-btn" onclick="stepPct(${idx}, 5)">+</button>
-                  <button class="remove-btn" onclick="toggleFabric('${f.id}')">✕</button>
+                  <button class="remove-btn" title="删除该成分" onclick="removeFabric(${idx})">✕</button>
                 </div>
+                ${custom ? `
+                  <div class="custom-fabric-inputs">
+                    <input class="input" value="${esc(f.customZh)}" placeholder="中文名，如 再生纤维素纤维"
+                      oninput="setCustomName(${idx}, 'customZh', this.value)" onchange="commitCustomName(${idx})" />
+                    <input class="input" value="${esc(f.customEn)}" placeholder="英文名，如 regenerated cellulose fiber"
+                      oninput="setCustomName(${idx}, 'customEn', this.value)" onchange="commitCustomName(${idx})" />
+                  </div>` : ''}
                 ${fabErr ? `<button class="fill-link" onclick="autoFill(${idx})">自动补齐到100%</button>` : ''}
               </div>
             `;
@@ -1167,9 +1498,12 @@
       const activeDrv = getActiveDriver();
       const installedCount = drivers.filter(d => d.installed).length;
       const printBtnLabel = activeDrv.protocol === 'fanqie_share' ? '用番茄打印' : `打印（${shortDriverName()}）`;
-      const widthPx = Math.ceil(((state.labelWidth * activeDrv.dpi / 25.4) + 7) / 8) * 8;
-      const heightPx = Math.round(72 * activeDrv.dpi / 25.4);
-      const tsplPreview = `SIZE ${state.labelWidth} mm, 72 mm\nGAP ${activeDrv.gapMm} mm, 0 mm\nDENSITY ${activeDrv.density}\nDIRECTION 1\nCLS\nBITMAP 0,0,${widthPx/8},${heightPx},0,<${(widthPx/8)*heightPx} bytes>\nPRINT ${state.printCopies},1`;
+      const labelSize = getLabelSize();
+      const sizeErr = getSizeError();
+      const widthPx = Math.ceil(((labelSize.widthMm * activeDrv.dpi / 25.4) + 7) / 8) * 8;
+      const heightPx = Math.round(labelSize.heightMm * activeDrv.dpi / 25.4);
+      const tsplPreview = `SIZE ${fmtNum(labelSize.widthMm)} mm, ${fmtNum(labelSize.heightMm)} mm\nGAP ${activeDrv.gapMm} mm, 0 mm\nDENSITY ${activeDrv.density}\nDIRECTION 1\nCLS\nBITMAP 0,0,${widthPx/8},${heightPx},0,<${(widthPx/8)*heightPx} bytes>\nPRINT ${state.printCopies},1`;
+      const btSupported = typeof navigator !== 'undefined' && !!navigator.bluetooth;
 
       root.innerHTML = `
         <div class="phone-frame">
@@ -1187,11 +1521,36 @@
                 <span class="panel-title">标签实时预览</span>
                 <div class="spacer"></div>
                 <div class="width-switch">
-                  ${[30,40,50].map(w => `<button class="width-btn ${state.labelWidth===w?'active':''}" onclick="state.labelWidth=${w}; render()">${w}mm</button>`).join('')}
+                  ${[30,40,50].map(w => `<button class="width-btn ${state.sizeMode==='preset' && state.labelWidth===w?'active':''}" onclick="setPresetWidth(${w})">${w}mm</button>`).join('')}
+                  <button class="width-btn ${state.sizeMode==='custom'?'active':''}" onclick="state.sizeMode='custom'; render()">自定义</button>
                 </div>
               </div>
               <div class="preview-stage" id="preview-stage">
                 ${renderLabelHtml(state)}
+              </div>
+              <div class="size-controls">
+                ${state.sizeMode === 'custom' ? `
+                  <div class="size-row">
+                    <span class="size-label">自定义宽度</span>
+                    <input class="size-input" id="custom-width-input" type="number" min="20" max="100" step="0.1"
+                      value="${state.customWidth}" oninput="setCustomWidth(this.value)" onchange="render()" />
+                    <span class="size-unit">mm（可小数，20–100）</span>
+                  </div>` : ''}
+                <div class="size-row">
+                  <span class="size-label">标签高度</span>
+                  <span class="seg">
+                    <button class="seg-btn ${state.heightMode==='auto'?'active':''}" onclick="state.heightMode='auto'; render()">自动</button>
+                    <button class="seg-btn ${state.heightMode==='manual'?'active':''}" onclick="state.heightMode='manual'; render()">手动</button>
+                  </span>
+                  ${state.heightMode === 'manual' ? `
+                    <input class="size-input" id="custom-height-input" type="number" min="20" max="200" step="0.1"
+                      value="${state.customHeight}" oninput="setCustomHeight(this.value)" onchange="render()" />
+                    <span class="size-unit">mm（内容放不下自动缩字号）</span>` : '<span class="size-unit">按内容自动计算</span>'}
+                </div>
+                <div class="size-row">
+                  <span class="size-actual" id="size-actual">实际尺寸：宽×高 ${sizeText()}</span>
+                </div>
+                ${sizeErr ? `<div class="size-error" id="size-error">⚠ ${esc(sizeErr)}</div>` : '<div class="size-error" id="size-error"></div>'}
               </div>
             </div>
 
@@ -1204,6 +1563,20 @@
                 </div>
               </div>
               <div class="editor-body">${editorHtml}</div>
+            </div>
+
+            <div class="card">
+              <div class="editor-body">
+                <label class="field-label">打印与导出（按实际尺寸 ${sizeText()}，份数在底部设置）</label>
+                <div class="export-actions">
+                  <button class="export-btn" onclick="exportLabelPdf()">生成PDF</button>
+                  <button class="export-btn secondary" onclick="systemPrint()">打印（系统）</button>
+                  <button class="export-btn ghost" onclick="connectBluetoothPrinter()">蓝牙连接打印机</button>
+                </div>
+                <div class="bt-status ${btStatusKind}" id="bt-status">${esc(btStatus || (btSupported
+                  ? '蓝牙：当前浏览器支持 Web Bluetooth，可扫描连接附近的蓝牙打印机并尝试发送（不同型号协议不同，发送失败会说明原因）。'
+                  : '蓝牙：当前浏览器不支持 Web Bluetooth（如 iPhone Safari），无法直连蓝牙打印机，请改用「生成PDF」或「打印（系统）」。'))}</div>
+              </div>
             </div>
           </div>
 
@@ -1225,16 +1598,17 @@
             </div>
             <div class="tpl-list">
               ${templates.map(t => {
-                const fab = getFabricLines(t.data);
+                const td = normalizeState(t.data);
+                const fab = getFabricLines(td);
                 return `
                   <div class="tpl-item">
                     <div class="tpl-info">
                       <div class="tpl-name-row">
-                        <span class="tpl-name">${t.name}</span>
-                        <span class="tpl-width">${t.data.labelWidth}mm</span>
+                        <span class="tpl-name">${esc(t.name)}</span>
+                        <span class="tpl-width">${sizeText(td)}</span>
                       </div>
-                      <div class="tpl-meta">${t.data.brand} · ${t.data.styleCode}</div>
-                      <div class="tpl-time">${fab.zh} · 更新于 ${t.updatedAt}</div>
+                      <div class="tpl-meta">${esc(td.brand)} · ${esc(td.styleCode)}</div>
+                      <div class="tpl-time">${esc(fab.zh)} · 更新于 ${esc(t.updatedAt)}</div>
                     </div>
                     <button class="load-btn" onclick="loadTemplate('${t.id}')">调出</button>
                     <button class="del-btn" onclick="deleteTemplate('${t.id}')">删除</button>
@@ -1293,8 +1667,8 @@
               <button class="mini-outline" onclick="printModalOpen=false; driverSheetOpen=true; render()">更换驱动</button>
             </div>
             <div class="banner-blue">
-              品牌/货号：<strong>${state.brand} / ${state.styleCode}</strong><br/>
-              规格：<strong>${state.labelWidth}mm</strong> · 清晰度：<strong>${activeDrv.dpi} DPI</strong>（${widthPx}px 字节对齐）· 份数：<strong>${state.printCopies} 份</strong>
+              品牌/货号：<strong>${esc(state.brand)} / ${esc(state.styleCode)}</strong><br/>
+              规格：<strong>宽×高 ${sizeText()}</strong> · 清晰度：<strong>${activeDrv.dpi} DPI</strong>（${widthPx}px 字节对齐）· 份数：<strong>${state.printCopies} 份</strong>
             </div>
             <div class="driver-desc" style="margin-bottom:6px">
               已按当前竖版洗水唛生成纯白底黑字无阴影光栅图（零乱码、ISO 3758 图标高清）：<br/>
@@ -1302,8 +1676,10 @@
               • 若后期切换为局域网 TSPL 标签机，可直接发送以下指令到 <code>9100</code> 端口：
             </div>
             <div class="cmd-box">${tsplPreview}</div>
-            <div style="display:flex;gap:8px;margin-top:12px">
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
               <button class="mini-outline" style="flex:1;padding:10px" onclick="downloadTsplCmd()">下载 TSPL</button>
+              <button class="mini-tonal" style="flex:1;padding:10px" onclick="exportLabelPdf()">生成PDF</button>
+              <button class="mini-tonal" style="flex:1;padding:10px" onclick="systemPrint()">打印（系统）</button>
               <button class="mini-primary" style="flex:2;padding:10px;font-size:13.5px" onclick="exportLabelPng()">导出/发送至番茄打印</button>
             </div>
           </div>
@@ -1341,12 +1717,41 @@
         </div>
       `;
       persistAll();
+      fitPreviewLabels(root);
     }
 
     function updatePreviewOnly() {
       const stage = document.getElementById('preview-stage');
-      if (stage) stage.innerHTML = renderLabelHtml(state);
+      if (stage) { stage.innerHTML = renderLabelHtml(state); fitPreviewLabels(stage); }
+      const actual = document.getElementById('size-actual');
+      if (actual) actual.textContent = `实际尺寸：宽×高 ${sizeText()}`;
+      const errEl = document.getElementById('size-error');
+      if (errEl) { const e = getSizeError(); errEl.textContent = e ? `⚠ ${e}` : ''; }
       persistAll();
+    }
+    function updateFabricStatus() {
+      const bar = document.getElementById('fabric-status');
+      if (bar) {
+        const err = getFabricError();
+        bar.className = `status-bar ${err ? 'err' : 'ok'}`;
+        bar.innerHTML = `<span>${err ? '✕' : '✓'}</span><span>${esc(err || '总计 100%，校验通过')}</span>`;
+      }
+      updatePreviewOnly();
+    }
+    function setPresetWidth(w) {
+      state.sizeMode = 'preset';
+      state.labelWidth = w;
+      render();
+    }
+    function setCustomWidth(val) {
+      state.sizeMode = 'custom';
+      state.customWidth = val === '' ? 0 : Number(val);
+      updatePreviewOnly();
+    }
+    function setCustomHeight(val) {
+      state.heightMode = 'manual';
+      state.customHeight = val === '' ? 0 : Number(val);
+      updatePreviewOnly();
     }
     function toggleFabric(id) {
       const idx = state.fabrics.findIndex(f => f.id === id);
@@ -1357,20 +1762,61 @@
       }
       render();
     }
+    function addCustomFabric(prefill) {
+      const remain = Math.max(0, 100 - getTotalPct());
+      state.fabrics.push({
+        id: 'custom_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        pct: remain,
+        customZh: (prefill && prefill.zh) || '',
+        customEn: (prefill && prefill.en) || '',
+      });
+      render();
+    }
+    function removeFabric(idx) {
+      state.fabrics.splice(idx, 1);
+      render();
+    }
+    function setCustomName(idx, field, val) {
+      if (!state.fabrics[idx]) return;
+      state.fabrics[idx][field] = val;
+      updateFabricStatus();
+    }
+    function commitCustomName(idx) {
+      const f = state.fabrics[idx];
+      if (f) rememberMaterial(f.customZh, f.customEn);
+      render();
+    }
+    function useLibraryMaterial(i) {
+      const x = materialLibrary[i];
+      if (!x) return;
+      if (state.fabrics.some(f => isCustomFabric(f) && (f.customZh || '').trim() === x.zh && (f.customEn || '').trim() === x.en)) {
+        toast('该成分已在当前面料中');
+        return;
+      }
+      addCustomFabric(x);
+    }
+    function deleteLibraryMaterial(i) {
+      const x = materialLibrary[i];
+      materialLibrary.splice(i, 1);
+      render();
+      toast(x ? `已从材质库删除「${x.zh || x.en}」` : '已删除');
+    }
     function stepPct(idx, d) {
       state.fabrics[idx].pct = Math.max(0, Math.min(100, (Number(state.fabrics[idx].pct)||0) + d));
       render();
     }
     function setPct(idx, val) {
-      state.fabrics[idx].pct = Math.max(0, Math.min(100, parseInt(val) || 0));
-      render();
+      const v = parseFloat(val);
+      state.fabrics[idx].pct = isNaN(v) ? 0 : Math.max(0, Math.min(100, v));
+      updateFabricStatus();
     }
     function autoFill(idx) {
       const others = state.fabrics.reduce((s, f, i) => i===idx ? s : s + (Number(f.pct)||0), 0);
-      state.fabrics[idx].pct = Math.max(0, Math.min(100, 100 - others));
+      state.fabrics[idx].pct = Math.max(0, Math.min(100, Math.round((100 - others) * 100) / 100));
       render();
     }
     function saveTemplate() {
+      rememberCustomFabrics();
       const name = (state.styleCode.trim() || state.brand.trim() || '新模板');
       templates.unshift({
         id: 't' + Date.now(),
@@ -1380,12 +1826,13 @@
       });
       sheetOpen = false;
       render();
-      toast(`模板「${name}」已保存到本机`);
+      toast(`模板「${name}」已保存到本机（含尺寸与自定义成分）`);
     }
     function loadTemplate(id) {
       const t = templates.find(x => x.id === id);
       if (t) {
-        state = JSON.parse(JSON.stringify(t.data));
+        state = normalizeState(JSON.parse(JSON.stringify(t.data)));
+        rememberCustomFabrics();
         sheetOpen = false;
         render();
         toast(`已调出模板「${t.name}」`);
@@ -1427,18 +1874,34 @@
       render();
       toast(`已安装并启用「${name}」`);
     }
-    function downloadTsplCmd() {
-      const drv = getActiveDriver();
-      const widthPx = Math.ceil(((state.labelWidth * drv.dpi / 25.4) + 7) / 8) * 8;
-      const heightPx = Math.round(72 * drv.dpi / 25.4);
-      const txt = `SIZE ${state.labelWidth} mm, 72 mm\r\nGAP ${drv.gapMm} mm, 0 mm\r\nDENSITY ${drv.density}\r\nDIRECTION 1\r\nCLS\r\n; 需由 App 端填入 ${widthPx}x${heightPx} 1-bit 位图后发送至 9100 端口\r\nPRINT ${state.printCopies},1\r\n`;
-      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    function downloadBlob(blob, fileName) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${(state.styleCode || 'care_label').replace(/[^a-zA-Z0-9_-]/g, '_')}_${state.labelWidth}mm.tspl`;
+      a.download = fileName;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    function guardOutput() {
+      const err = validateForOutput();
+      if (!err) return true;
+      printModalOpen = false;
+      if (getFabricError()) activeTab = 1;
+      render();
+      toast(err);
+      return false;
+    }
+    function downloadTsplCmd() {
+      if (!guardOutput()) return;
+      const drv = getActiveDriver();
+      const { widthMm, heightMm } = getLabelSize();
+      const widthPx = Math.ceil(((widthMm * drv.dpi / 25.4) + 7) / 8) * 8;
+      const heightPx = Math.round(heightMm * drv.dpi / 25.4);
+      const txt = `SIZE ${fmtNum(widthMm)} mm, ${fmtNum(heightMm)} mm\r\nGAP ${drv.gapMm} mm, 0 mm\r\nDENSITY ${drv.density}\r\nDIRECTION 1\r\nCLS\r\n; 需由 App 端填入 ${widthPx}x${heightPx} 1-bit 位图后发送\r\nPRINT ${state.printCopies},1\r\n`;
+      downloadBlob(new Blob([txt], { type: 'text/plain;charset=utf-8' }),
+        `${(state.styleCode || 'care_label').replace(/[^a-zA-Z0-9_-]/g, '_')}_${fmtNum(widthMm)}x${fmtNum(heightMm)}mm.tspl`);
       toast('已下载 TSPL 参数模板文件');
     }
     function svgToImage(svgStr) {
@@ -1452,119 +1915,235 @@
       });
     }
     async function exportLabelPng() {
-      const fabErr = getFabricError();
-      if (fabErr) {
-        printModalOpen = false; activeTab = 1; render();
-        toast(fabErr);
-        return;
-      }
+      if (!guardOutput()) return false;
       const drv = getActiveDriver();
-      const dpi = drv.dpi || 203;
-      const mm = state.labelWidth;
-      const W = Math.ceil(((mm * dpi / 25.4) + 7) / 8) * 8;
-      const s = W / 192;
-      const padX = Math.round(10 * s);
-      const cares = CARE_CATEGORIES.map(cat => cat.options.find(o => o.id === state.care[cat.id]) || cat.options[0]);
-      const fab = getFabricLines();
-      const qc = state.qcCode.trim() || '--';
-      const maxTextW = W - padX * 2;
-
-      const wrapLines = (ctx, text, maxW) => {
-        const words = text.split(' ');
-        const lines = [];
-        let cur = '';
-        for (const w of words) {
-          const next = cur ? cur + ' ' + w : w;
-          if (ctx.measureText(next).width > maxW && cur) { lines.push(cur); cur = w; }
-          else cur = next;
-        }
-        if (cur) lines.push(cur);
-        return lines;
-      };
-
-      const canvas = document.createElement('canvas');
-      canvas.width = W;
-      canvas.height = Math.round(W * 2.4);
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#000';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-
-      let y = Math.round(14 * s);
-      const font = (size, weight = 600) => `${weight} ${size * s}px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`;
-
-      ctx.font = font(22, 800);
-      ctx.fillText(state.brand.trim() || '品牌名称', W / 2, y); y += Math.round(27 * s);
-
-      ctx.font = font(10.5, 600);
-      ctx.fillText(state.styleCode.trim() || '--', W / 2, y); y += Math.round(19 * s);
-
-      ctx.font = font(10.2, 600);
-      ctx.fillText(fab.zh, W / 2, y); y += Math.round(14 * s);
-      ctx.font = font(8.6, 500);
-      ctx.fillText(fab.en, W / 2, y); y += Math.round(17 * s);
-
-      ctx.font = font(9, 500);
-      ctx.fillText(getOriginText(), W / 2, y); y += Math.round(17 * s);
-
-      ctx.fillRect(padX, y, maxTextW, Math.max(1, Math.round(1.2 * s)));
-      y += Math.round(10 * s);
-
-      const iconSize = Math.round(25 * s);
-      const stepX = (maxTextW - iconSize) / 4;
-      const imgs = await Promise.all(cares.map(c => svgToImage(careSvg(c.id, '#000'))));
-      imgs.forEach((im, i) => ctx.drawImage(im, padX + Math.round(i * stepX), y, iconSize, iconSize));
-      y += iconSize + Math.round(10 * s);
-
-      for (const c of cares) {
-        ctx.font = font(8.8, 600);
-        ctx.fillText(c.zh, W / 2, y); y += Math.round(11.5 * s);
-        ctx.font = font(6.9, 400);
-        for (const ln of wrapLines(ctx, c.en, maxTextW)) {
-          ctx.fillText(ln, W / 2, y);
-          y += Math.round(9.2 * s);
-        }
-        y += Math.round(4.5 * s);
+      const dpi = Math.max(300, drv.dpi || 203);
+      const { canvas, widthMm, heightMm } = await renderLabelCanvas(state, dpi);
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      if (!blob) { toast('生成图片失败'); return false; }
+      const fileName = `${(state.styleCode || 'care_label').replace(/[^a-zA-Z0-9_-]/g, '_')}_${fmtNum(widthMm)}x${fmtNum(heightMm)}mm_${dpi}dpi.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+      printModalOpen = false;
+      render();
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: fileName, text: `请在「番茄打印」中打印 ${state.printCopies} 份` });
+          toast('已调起分享，请选择「番茄打印」App');
+          return true;
+        } catch (_) {}
       }
+      downloadBlob(blob, fileName);
+      toast(`已导出 ${canvas.width}×${canvas.height}px 高清标签图，可直接导入「番茄打印」打印 ${state.printCopies} 份`);
+      return true;
+    }
 
-      y += Math.round(4 * s);
-      ctx.font = font(9.2, 700);
-      ctx.fillText(`质检：${qc} / QC:${qc}`, W / 2, y);
-      y += Math.round(24 * s);
-
-      // 裁切到真实内容高度
-      const outCanvas = document.createElement('canvas');
-      outCanvas.width = W;
-      outCanvas.height = y;
-      const octx = outCanvas.getContext('2d');
-      octx.fillStyle = '#fff';
-      octx.fillRect(0, 0, W, y);
-      octx.drawImage(canvas, 0, 0);
-
-      outCanvas.toBlob(async (blob) => {
-        if (!blob) { toast('生成图片失败'); return; }
-        const fileName = `${(state.styleCode || 'care_label').replace(/[^a-zA-Z0-9_-]/g, '_')}_${mm}mm_${dpi}dpi.png`;
-        const file = new File([blob], fileName, { type: 'image/png' });
+    // ---- PDF：自包含生成（无外部 CDN，离线可用）----
+    // 标签按 300dpi 渲染为 JPEG 嵌入；MediaBox 按 mm 换算 pt（1mm = 2.83465pt）
+    const MM_TO_PT = 2.83465;
+    function buildPdfBytes({ jpegBytes, imgWidth, imgHeight, widthMm, heightMm, copies }) {
+      const wPt = Math.round(widthMm * MM_TO_PT * 100) / 100;
+      const hPt = Math.round(heightMm * MM_TO_PT * 100) / 100;
+      const pages = Math.max(1, parseInt(copies) || 1);
+      const enc = new TextEncoder();
+      const chunks = [];
+      let offset = 0;
+      const push = (data) => {
+        const bytes = typeof data === 'string' ? enc.encode(data) : data;
+        chunks.push(bytes);
+        offset += bytes.length;
+      };
+      const offsets = [0]; // 1-based 对象偏移
+      const beginObj = (n) => { offsets[n] = offset; push(`${n} 0 obj\n`); };
+      // 对象编号：1 Catalog, 2 Pages, 3 图片, 4 内容流, 5.. 页面
+      const pageObj = (i) => 5 + i;
+      push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+      beginObj(1);
+      push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+      beginObj(2);
+      push(`<< /Type /Pages /Kids [${Array.from({ length: pages }, (_, i) => `${pageObj(i)} 0 R`).join(' ')}] /Count ${pages} >>\nendobj\n`);
+      beginObj(3);
+      push(`<< /Type /XObject /Subtype /Image /Width ${imgWidth} /Height ${imgHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+      push(jpegBytes);
+      push('\nendstream\nendobj\n');
+      const content = `q ${wPt} 0 0 ${hPt} 0 0 cm /Im0 Do Q\n`;
+      beginObj(4);
+      push(`<< /Length ${enc.encode(content).length} >>\nstream\n${content}endstream\nendobj\n`);
+      for (let i = 0; i < pages; i++) {
+        beginObj(pageObj(i));
+        push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 3 0 R >> >> /Contents 4 0 R >>\nendobj\n`);
+      }
+      const xrefPos = offset;
+      const total = 5 + pages;
+      push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+      for (let n = 1; n < total; n++) {
+        push(`${String(offsets[n]).padStart(10, '0')} 00000 n \n`);
+      }
+      push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+      const out = new Uint8Array(offset);
+      let p = 0;
+      for (const c of chunks) { out.set(c, p); p += c.length; }
+      return out;
+    }
+    function pdfFileName(widthMm, heightMm) {
+      const clean = (v, fallback) => (String(v || '').trim() || fallback).replace(/[\\/:*?"<>|]/g, '_');
+      return `${clean(state.brand, '品牌')}-${clean(state.styleCode, '货号')}-${fmtNum(widthMm)}x${fmtNum(heightMm)}mm.pdf`;
+    }
+    async function generatePdfBytes() {
+      const dpi = 300;
+      const { canvas, widthMm, heightMm } = await renderLabelCanvas(state, dpi);
+      const jpegBlob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+      if (!jpegBlob) throw new Error('标签图片生成失败');
+      const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+      const bytes = buildPdfBytes({
+        jpegBytes, imgWidth: canvas.width, imgHeight: canvas.height,
+        widthMm, heightMm, copies: state.printCopies,
+      });
+      return { bytes, widthMm, heightMm, fileName: pdfFileName(widthMm, heightMm) };
+    }
+    async function exportLabelPdf() {
+      if (!guardOutput()) return false;
+      try {
+        const { bytes, widthMm, heightMm, fileName } = await generatePdfBytes();
+        downloadBlob(new Blob([bytes], { type: 'application/pdf' }), fileName);
         printModalOpen = false;
         render();
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: fileName, text: `请在「番茄打印」中打印 ${state.printCopies} 份` });
-            toast('已调起分享，请选择「番茄打印」App');
-            return;
-          } catch (_) {}
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        a.click();
-        URL.revokeObjectURL(url);
-        toast(`已导出 ${W}×${y}px 高清标签图，可直接导入「番茄打印」打印 ${state.printCopies} 份`);
-      }, 'image/png');
+        toast(`已生成 PDF：${fmtNum(widthMm)}×${fmtNum(heightMm)}mm，共 ${state.printCopies} 页`);
+        return true;
+      } catch (e) {
+        toast(`生成 PDF 失败：${e && e.message ? e.message : e}`);
+        return false;
+      }
     }
+
+    // ---- 系统打印：只打标签本身，@page 尺寸与 mm 一致，份数=页数 ----
+    function systemPrint() {
+      if (!guardOutput()) return false;
+      const { widthMm, heightMm } = getLabelSize();
+      let area = document.getElementById('print-area');
+      if (!area) {
+        area = document.createElement('div');
+        area.id = 'print-area';
+        document.body.appendChild(area);
+      }
+      // 打印 px 换算：1mm = 96/25.4 px；预览按 4.8px/mm 设计，缩放比 = (96/25.4)/4.8
+      const printScale = (widthMm / 40) * ((96 / 25.4) / 4.8);
+      const one = `<div class="care-label print-label" data-care-label style="--mm:${widthMm}; --s:${printScale}; width:${fmtNum(widthMm)}mm; height:${fmtNum(heightMm)}mm">${labelInnerHtml(state)}</div>`;
+      area.innerHTML = one.repeat(Math.max(1, state.printCopies));
+      // 打印区平时隐藏，先离屏显示测高缩字号，打印时才不会裁切
+      area.style.cssText = 'display:block;position:absolute;left:-10000px;top:0;';
+      fitPreviewLabels(area);
+      area.style.cssText = '';
+      let style = document.getElementById('page-size-style');
+      if (!style) {
+        style = document.createElement('style');
+        style.id = 'page-size-style';
+        document.head.appendChild(style);
+      }
+      style.textContent = `@page { size: ${fmtNum(widthMm)}mm ${fmtNum(heightMm)}mm; margin: 0; }`;
+      printModalOpen = false;
+      render();
+      // render() 重建了页面但 print-area 在 root 之外，不受影响；稍等布局后调起系统打印
+      setTimeout(() => window.print(), 60);
+      return true;
+    }
+
+    // ---- 蓝牙：Web Bluetooth 扫描连接并尝试发送（不预设型号/协议/IP）----
+    function setBtStatus(msg, kind) {
+      btStatus = msg; btStatusKind = kind || '';
+      const el = document.getElementById('bt-status');
+      if (el) { el.textContent = msg; el.className = `bt-status ${btStatusKind}`; }
+    }
+    function canvasToTsplBytes(canvas, widthMm, heightMm, copies) {
+      const drv = getActiveDriver();
+      const W = canvas.width, H = canvas.height;
+      const widthBytes = Math.ceil(W / 8);
+      const img = canvas.getContext('2d').getImageData(0, 0, W, H).data;
+      const bitmap = new Uint8Array(widthBytes * H);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4;
+          const gray = 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+          if (gray > 160) bitmap[y * widthBytes + (x >> 3)] |= (0x80 >> (x & 7)); // TSPL: 1=白
+        }
+      }
+      const head = new TextEncoder().encode(
+        `SIZE ${fmtNum(widthMm)} mm, ${fmtNum(heightMm)} mm\r\nGAP ${drv.gapMm} mm, 0 mm\r\nDENSITY ${drv.density}\r\nDIRECTION 1\r\nCLS\r\nBITMAP 0,0,${widthBytes},${H},0,`);
+      const tail = new TextEncoder().encode(`\r\nPRINT ${Math.max(1, copies)},1\r\n`);
+      const out = new Uint8Array(head.length + bitmap.length + tail.length);
+      out.set(head, 0); out.set(bitmap, head.length); out.set(tail, head.length + bitmap.length);
+      return out;
+    }
+    async function connectBluetoothPrinter() {
+      if (!navigator.bluetooth) {
+        const msg = '当前浏览器不支持 Web Bluetooth（如 iPhone Safari），无法直连蓝牙打印机，请改用「生成PDF」或「打印（系统）」。';
+        setBtStatus(msg, 'err');
+        toast('不支持蓝牙直连，请改用 PDF / 系统打印');
+        return false;
+      }
+      if (!guardOutput()) return false;
+      // 常见标签机 BLE 服务（仅用于获得访问权限，不代表已适配具体型号协议）
+      const OPTIONAL_SERVICES = [
+        0x18f0, 0xff00, 0xffe0, 0xfff0, 0xae30, 0xae00, 0xfe00, 0xfd00,
+        '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+        'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+      ];
+      try {
+        setBtStatus('正在扫描蓝牙设备，请在系统弹窗中选择你的标签打印机…');
+        btDevice = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: OPTIONAL_SERVICES,
+        });
+        const name = btDevice.name || '未命名设备';
+        setBtStatus(`已选择「${name}」，正在连接…`);
+        const server = await btDevice.gatt.connect();
+        let writable = null;
+        const services = await server.getPrimaryServices().catch(() => []);
+        for (const svc of services) {
+          const chars = await svc.getCharacteristics().catch(() => []);
+          writable = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+          if (writable) break;
+        }
+        if (!writable) {
+          const msg = `已连上「${name}」，但没找到可写入的蓝牙特征，该机型可能不支持网页蓝牙打印或协议不同，请改用「生成PDF」或「打印（系统）」。`;
+          setBtStatus(msg, 'err');
+          toast('蓝牙已连接但无法发送，见页面说明');
+          return false;
+        }
+        btCharacteristic = writable;
+        setBtStatus(`已连接「${name}」，正在尝试发送标签数据（${sizeText()}，${state.printCopies} 份）…`);
+        const dpi = getActiveDriver().dpi || 203;
+        const { canvas, widthMm, heightMm } = await renderLabelCanvas(state, dpi);
+        const bytes = canvasToTsplBytes(canvas, widthMm, heightMm, state.printCopies);
+        const CHUNK = 100;
+        for (let i = 0; i < bytes.length; i += CHUNK) {
+          const part = bytes.slice(i, i + CHUNK);
+          if (writable.properties.writeWithoutResponse) await writable.writeValueWithoutResponse(part);
+          else await writable.writeValue(part);
+        }
+        const msg = `已通过蓝牙向「${name}」发送标签数据。若打印机没有出纸，多半是该型号协议与通用 TSPL 位图指令不一致，请改用「生成PDF」或「打印（系统）」。`;
+        setBtStatus(msg, 'ok');
+        toast('蓝牙数据已发送');
+        return true;
+      } catch (e) {
+        let reason;
+        if (e && e.name === 'NotFoundError') reason = '没有选择设备，或附近没有可连接的蓝牙打印机（请确认打印机已开机并开启蓝牙）。';
+        else if (e && e.name === 'SecurityError') reason = '浏览器拒绝了蓝牙访问（网页需 HTTPS 且需你手动授权）。';
+        else if (e && e.name === 'NetworkError') reason = '蓝牙连接中断，打印机可能已关机、被其他设备占用或距离太远。';
+        else reason = `蓝牙连接/发送失败：${e && e.message ? e.message : e}`;
+        setBtStatus(`${reason}可改用「生成PDF」或「打印（系统）」。`, 'err');
+        toast('蓝牙失败，见页面说明');
+        return false;
+      }
+    }
+
+    // 供自动化验证/调试的只读接口
+    window.__careLabel = {
+      getState: () => JSON.parse(JSON.stringify(state)),
+      setState: (patch) => { state = normalizeState({ ...state, ...patch }); render(); return state; },
+      getLabelSize, getFabricLines, getFabricError, getSizeError, validateForOutput,
+      buildPdfBytes, generatePdfBytes, exportLabelPdf, systemPrint, connectBluetoothPrinter,
+      getMaterialLibrary: () => JSON.parse(JSON.stringify(materialLibrary)),
+    };
 
     render();
   </script>
